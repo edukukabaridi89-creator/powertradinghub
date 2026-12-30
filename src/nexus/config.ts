@@ -5,7 +5,7 @@
 // for the social links, set the variable to `none` to hide that icon. See DEPLOY.md for the full list.
 const env = (v: unknown, fallback: string) => (typeof v === 'string' && v.trim() ? v.trim() : fallback);
 const link = (v: unknown, fallback: string) => (typeof v === 'string' && v.trim().toLowerCase() === 'none' ? '' : env(v, fallback));
-export const APP_NAME = env(process.env.NEXT_PUBLIC_DERIV_APP_NAME, 'TITAN DIGITS'); // splash screen name + browser tab title
+export const APP_NAME = env(process.env.NEXT_PUBLIC_DERIV_APP_NAME, 'Power Trading Hub'); // splash screen name + browser tab title
 export const TAGLINE = env(process.env.NEXT_PUBLIC_TAGLINE, 'Cash In On Every Tick.'); // line under the name on the splash screen
 
 /** Green typed greeting shown right after the splash. Set NEXT_PUBLIC_WELCOME_MESSAGE to change it, or to `none` to turn it off. */
@@ -31,11 +31,11 @@ export const THEME = {
     primary: env(process.env.NEXT_PUBLIC_THEME_PRIMARY, '#0e14c0'), // main brand colour: buttons, active tab, NEW badge. Leave '' to use colors.primary from brand.config.json
     up: env(process.env.NEXT_PUBLIC_THEME_UP, '#4bb4b3'), // buy / rise / even buttons
     down: env(process.env.NEXT_PUBLIC_THEME_DOWN, '#ec3f3f'), // sell / fall / odd buttons
-    glowA: env(process.env.NEXT_PUBLIC_THEME_GLOW_A, '#7f99f5'), // splash screen: glow colour 1 (title, particles)
+    glowA: env(process.env.NEXT_PUBLIC_THEME_GLOW_A, '#264acf'), // splash screen: glow colour 1 (title, particles)
     glowB: env(process.env.NEXT_PUBLIC_THEME_GLOW_B, '#4c58ff'), // splash screen: glow colour 2
-    lightning: env(process.env.NEXT_PUBLIC_THEME_LIGHTNING, '#ffe3d1'), // splash screen: lightning
-    splashFrom: '#404006', // splash screen background: centre
-    splashTo: '#050914', // splash screen background: edge
+    lightning: env(process.env.NEXT_PUBLIC_THEME_LIGHTNING, '#dcffd1f0'), // splash screen: lightning
+    splashFrom: '#134006', // splash screen background: centre
+    splashTo: '#760909', // splash screen background: edge
     tab: env(process.env.NEXT_PUBLIC_THEME_TAB, '#0e14c0'), // page tabs (Free Bots, Manual Trader...): the oval colour. Active tab is solid, others are a soft tint of it
     tabText: env(process.env.NEXT_PUBLIC_THEME_TAB_TEXT, '#ffffff'), // text on the active tab
 };
