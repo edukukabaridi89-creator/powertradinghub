@@ -20,5 +20,5 @@ In Google Cloud: enable the Google Drive API and Google Picker API, create a Web
 as an authorised JavaScript origin, and restrict the API key to the site URL.
 
 ## Deriv branding
-Keep the site's own logo as the favicon. The header strip says it is powered by the Deriv API and is an independent
-third-party site; do not use Deriv's logo as the site icon.
+Keep the site's own logo as the favicon. The header strip (src/nexus/ticker.tsx) says it is powered by the Deriv API;
+do not use Deriv's logo as the site icon.
