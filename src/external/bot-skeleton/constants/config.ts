@@ -275,13 +275,9 @@ export const config = () => ({
         [localize('Signal'), '2'],
     ],
     GOOGLE_DRIVE: {
-        // Full drive access required to allow users to load existing strategy files
-        // that may not have been created by this application. The previous scope
-        // 'drive.file' only allowed access to files created by the app, which
-        // prevented users from loading their existing XML strategy files.
-        // This broader scope enables users to access and load any XML files
-        // from their Google Drive for importing strategies.
-        SCOPE: 'https://www.googleapis.com/auth/drive',
+        // Only the files the user picks (or the app saves). This is enough with the Google Picker
+        // and avoids Google's restricted-scope security review that full Drive access requires.
+        SCOPE: 'https://www.googleapis.com/auth/drive.file',
         DISCOVERY_DOCS: 'https://www.googleapis.com/discovery/v1/apis/drive/v3/rest',
     },
     workspaces: {

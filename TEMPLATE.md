@@ -13,3 +13,8 @@ Copy the project, then change only these:
 
 Build with `npm ci` then `npm run build`; the site is in `dist/`.
 Environment variables set on the host override the defaults in `config.ts`.
+
+## Google Drive import (optional, per site)
+Fill `GD_CLIENT_ID`, `GD_APP_ID` (the Google Cloud project number) and `GD_API_KEY` in `.env.production`, then rebuild.
+In Google Cloud: enable the Google Drive API and Google Picker API, create a Web OAuth client with the site URL
+as an authorised JavaScript origin, and restrict the API key to the site URL.
