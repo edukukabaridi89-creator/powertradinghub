@@ -75,12 +75,12 @@ export const LimitPopup = () => {
         };
         bus.register('bot.contract', onContract);
         // asked by the bot engine before every purchase
-        (window as any).__nexusLossGuard = (stake: number) => {
+        (window as any).__nexusLossGuard = (stake: number, atRisk = 0) => {
             const s = session.current;
             if (!root?.run_panel?.is_running) return false;
             const workspace = (window as any).Blockly?.derivWorkspace;
             const { stopLoss } = workspaceLimits(workspace);
-            if (!breaksStopLoss(s.total, stake, stopLoss)) return false;
+            if (!breaksStopLoss(s.total, stake + atRisk, stopLoss)) return false;
             if (!s.done) {
                 s.done = true;
                 const currency = root.client?.currency || 'USD';

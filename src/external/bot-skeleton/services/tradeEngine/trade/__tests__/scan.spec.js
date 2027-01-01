@@ -4,7 +4,7 @@ jest.mock('lodash.debounce', () => f => f);
 global.mockSend = jest.fn();
 const mockSend = global.mockSend;
 jest.mock('../../../api/api-base', () => ({ api_base: { api: { send: (...a) => mockSend(...a) } } }));
-jest.mock('../../../../utils/observer', () => ({ observer: {} }));
+jest.mock('../../../../utils/observer', () => ({ observer: { emit: () => {} } }));
 jest.mock('../../../../utils/binary-utils', () => ({ getLast: a => a[a.length - 1] }));
 jest.mock('../../utils/helpers', () => ({ getDirection: () => 'x', getLastDigit: s => Number(String(s).slice(-1)) }));
 jest.mock('../../utils/sanitize', () => ({ expectPositiveInteger: x => x }));

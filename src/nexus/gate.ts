@@ -5,7 +5,10 @@ import { speedState } from './speed';
 export class SpeedGate {
     private pending = 0;
     private last: Record<string, number> = {};
-    /** A trade is still open. Anything using martingale or limits must wait for it, whatever the speed. */
+    /** Trades still waiting for their result. */
+    get open() {
+        return this.pending;
+    }
     get busy() {
         return this.pending > 0;
     }

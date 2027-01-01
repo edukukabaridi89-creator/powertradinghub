@@ -5,7 +5,11 @@ const getBotInterface = tradeEngine => {
     const getDetail = i => createDetails(tradeEngine.data.contract)[i];
 
     return {
-        init: (...args) => tradeEngine.init(...args),
+        init: (...args) => {
+            tradeEngine.run_stake = {};
+            tradeEngine.unread_profit = 0;
+            return tradeEngine.init(...args);
+        },
         start: (...args) => tradeEngine.start(...args),
         stop: (...args) => tradeEngine.stop(...args),
         purchase: contract_type => tradeEngine.purchase(contract_type),
@@ -15,9 +19,15 @@ const getBotInterface = tradeEngine => {
         isSellAvailable: () => tradeEngine.isSellAtMarketAvailable(),
         sellAtMarket: () => tradeEngine.sellAtMarket(),
         getSellPrice: () => getSellPrice(tradeEngine),
-        isResult: result => getDetail(10) === result,
+        // before the first Turbo trade has settled there is no result: report "win", so nothing reacts to a loss that hasn't happened
+        isResult: result => (tradeEngine.run_stake?.flat && !tradeEngine.data.contract?.is_sold ? result === 'win' : getDetail(10) === result),
         isTradeAgain: result => globalObserver.emit('bot.trade_again', result),
-        readDetails: i => getDetail(i - 1),
+        readDetails: i => {
+            if (i !== 4 || !tradeEngine.run_stake?.flat) return getDetail(i - 1);
+            const profit = Math.round((tradeEngine.unread_profit || 0) * 100) / 100;
+            tradeEngine.unread_profit = 0;
+            return profit;
+        },
     };
 };
 

@@ -3,7 +3,8 @@ import { observable, runInAction } from 'mobx';
 import { SYMBOLS } from './config';
 import { dispatch } from './dispatcher';
 import { SpeedGate } from './gate';
-import { limitHit, showLimit } from './limit-popup';
+import { speedState } from './speed';
+import { breaksStopLoss, limitHit, showLimit } from './limit-popup';
 import { edgeOf as edgeFor, entryDigit, winFn, type Suggestion, type TradeKind } from './signals';
 import { nexus } from './store';
 import { hub } from './ticks-hub';
@@ -82,7 +83,7 @@ const expire = (reason: 'time' | 'drift') => {
 };
 
 export const nextStake = () => {
-    const step = auto.mg.on ? Math.min(auto.losses, auto.mg.max) : 0;
+    const step = auto.mg.on && speedState.mode !== 'TURBO' ? Math.min(auto.losses, auto.mg.max) : 0;
     return Math.round(auto.stake * auto.mg.mult ** step * 100) / 100;
 };
 
@@ -99,7 +100,7 @@ const place = async (symbol: string) => {
         else (auto.lost++, (auto.losses = auto.mg.on && auto.losses >= auto.mg.max ? 0 : auto.losses + 1)); // cycle back after max steps
         auto.last = `${r.won ? 'Won' : 'Lost'} ${Math.abs(r.profit ?? 0).toFixed(2)}`;
         const hit = limitHit(auto.pnl, auto);
-        if (hit) {
+        if (hit && nexus.autoOn) {
             nexus.autoOn = false;
             showLimit({ ...hit, bot: 'Auto Trader', currency: nexus.root?.client?.currency || 'USD' });
         }
@@ -139,7 +140,9 @@ export const useAutoEngine = () =>
             if (signal && !auto.signal && !auto.ai) beep();
             if (signal !== auto.signal) runInAction(() => (auto.signal = signal));
             if (seq % 10 === 0 && sc.edge - edgeOf(hub.distribution(sym)) >= DRIFT_POINTS) return expire('drift');
-            if (nexus.autoOn && auto.ai && signal && !gate.busy && gate.can(sym, seq)) gate.run(sym, seq, () => place(sym));
+            // Turbo: every entry at the same stake, with open trades counted against the stop loss. Otherwise one at a time.
+            const free = speedState.mode === 'TURBO' ? !breaksStopLoss(auto.pnl, auto.stake * (gate.open + 1), auto.stopLoss) : !gate.busy;
+            if (nexus.autoOn && auto.ai && signal && free && gate.can(sym, seq)) gate.run(sym, seq, () => place(sym));
         });
         const clock = setInterval(() => {
             if (!auto.scan) return; // nothing to count down

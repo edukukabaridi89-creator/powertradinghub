@@ -17,6 +17,9 @@ export default Engine =>
                         if (contract.is_sold) {
                             this.turbo_contracts.delete(contract.contract_id);
                             this.updateTotals(contract);
+                            // what "Check result" and "Read details" see: the latest settled trade, each profit once
+                            this.data.contract = contract;
+                            this.unread_profit = (this.unread_profit || 0) + (Number(contract.sell_price) - Number(contract.buy_price));
                             contractStatus({ id: 'contract.sold', data: contract.transaction_ids.sell, contract });
                         }
                         return;

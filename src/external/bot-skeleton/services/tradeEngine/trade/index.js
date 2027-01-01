@@ -6,7 +6,7 @@ import { observer as globalObserver } from '../../../utils/observer';
 import { api_base } from '../../api/api-base';
 import { checkBlocksForProposalRequest, doUntilDone } from '../utils/helpers';
 import { expectInitArg } from '../utils/sanitize';
-import { botNeedsResults, speedState } from '@/nexus/speed';
+import { speedState } from '@/nexus/speed';
 import { proposalsReady, sell, start } from './state/actions';
 import * as constants from './state/constants';
 import rootReducer from './state/reducers';
@@ -198,7 +198,8 @@ export default class TradeEngine extends Balance(Purchase(Sell(OpenContract(Prop
      *  SKIP_TICK - after a trade completes, skip exactly 1 tick before evaluating the next entry.
      *  TURBO     - do not wait for settlement: release the single-contract lock right after the buy so the
      *              next trade fires on the very next tick. Settlement is tracked in the background
-     *              (logged + totals). Only for bots that ignore results: any bot that reads a result waits for it. */
+     *              (logged + totals). The stake stays at the starting stake (Purchase.js) and after-purchase blocks see
+     *              the latest trade that has settled. */
     watch(watchName) {
         const mode = speedState.mode;
         if (watchName === 'before') {
@@ -208,7 +209,7 @@ export default class TradeEngine extends Balance(Purchase(Sell(OpenContract(Prop
                 return is_ready && should_skip ? waitTicks(this.store, 1) : is_ready;
             });
         }
-        if (mode === 'TURBO' && this.contractId && !botNeedsResults()) {
+        if (mode === 'TURBO' && this.contractId) {
             this.turbo_contracts = this.turbo_contracts || new Set();
             this.turbo_contracts.add(this.contractId);
             // make sure updates for the released contract keep streaming (a duplicate-subscribe error is harmless)

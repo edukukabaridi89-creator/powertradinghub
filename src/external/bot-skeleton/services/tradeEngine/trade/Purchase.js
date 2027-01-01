@@ -1,3 +1,4 @@
+import { speedState, stakeFor } from '@/nexus/speed';
 import { LogTypes } from '../../../constants/messages';
 import DBotStore from '../../../scratch/dbot-store';
 import { api_base } from '../../api/api-base';
@@ -16,7 +17,12 @@ export default Engine =>
                 return Promise.resolve();
             }
 
-            if (window.__nexusLossGuard?.(Number(this.tradeOptions.amount))) {
+            this.run_stake = this.run_stake || {};
+            const stake = stakeFor(this.run_stake, Number(this.tradeOptions.amount), speedState.mode);
+            if (stake !== Number(this.tradeOptions.amount)) this.tradeOptions = { ...this.tradeOptions, amount: stake };
+
+            // stakes of trades still open count towards the stop loss too
+            if (window.__nexusLossGuard?.(stake, (this.turbo_contracts?.size || 0) * stake)) {
                 return new Promise(() => {});
             }
 
