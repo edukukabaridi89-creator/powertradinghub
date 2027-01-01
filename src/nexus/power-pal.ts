@@ -4,6 +4,7 @@
  *   over     - Over 0, Over 1 or Over 2
  *   under    - Under 9, Under 8 or Under 7
  *   switcher - any of those six, or Differs on the digit that has appeared least
+ * After a loss all three recover with Even or Odd (whichever has appeared more) until a win, then go back to their own picks.
  */
 import { xmlKit } from './studio/advanced';
 
@@ -52,13 +53,28 @@ export const buildPowerPalXml = (kind: PalKind): string => {
         v.set('Stop Loss', num(20)),
         v.set('Next Stake', v.get('Stake')),
         v.set('Total', num(0)),
+        v.set('Recovering', num(0)),
     ]);
+
+    // digit 'null' clears the barrier, which Even and Odd do not have
+    const recover = (side: 'DIGITEVEN' | 'DIGITODD') =>
+        chain([
+            notify('warn', `Recovering with ${side === 'DIGITEVEN' ? 'Even' : 'Odd'}.`),
+            switchTrade('', 'null'),
+            `<block type="nx_purchase_any"><field name="CONTRACT">${side}</field></block>`,
+        ]);
+    const recovery = ifElse(
+        compare('GTE', chance({ side: 'DIGITEVEN' }, WINDOW), chance({ side: 'DIGITODD' }, WINDOW)),
+        recover('DIGITEVEN'),
+        recover('DIGITODD')
+    );
+    const decide = ifElse(compare('EQ', v.get('Recovering'), num(1)), recovery, chain([...measure, pick]));
     const after = chain([
         v.change('Total', '<block type="read_details"><field name="DETAIL_INDEX">4</field></block>'),
         ifElse(
             '<block type="contract_check_result"><field name="CHECK_RESULT">win</field></block>',
-            v.set('Next Stake', v.get('Stake')),
-            v.set('Next Stake', arith('MULTIPLY', v.get('Next Stake'), v.get('Martingale')))
+            chain([v.set('Recovering', num(0)), v.set('Next Stake', v.get('Stake'))]),
+            chain([v.set('Recovering', num(1)), v.set('Next Stake', arith('MULTIPLY', v.get('Next Stake'), v.get('Martingale')))])
         ),
         ifElse(
             compare('GTE', v.get('Total'), v.get('Take Profit')),
@@ -85,7 +101,7 @@ export const buildPowerPalXml = (kind: PalKind): string => {
 <value name="DURATION">${shadowNum(1)}</value>
 <value name="AMOUNT">${shadowNum(1)}${v.get('Next Stake')}</value><value name="PREDICTION"><shadow type="math_number_positive"><field name="NUM">${main.digit}</field></shadow></value></block></statement>
 </block>
-<block type="before_purchase" x="0" y="420"><statement name="BEFOREPURCHASE_STACK">${chain([...measure, pick])}</statement></block>
+<block type="before_purchase" x="0" y="420"><statement name="BEFOREPURCHASE_STACK">${decide}</statement></block>
 <block type="after_purchase" x="640" y="0"><statement name="AFTERPURCHASE_STACK">${after}</statement></block>`;
     return `<xml xmlns="http://www.w3.org/1999/xhtml" is_dbot="true" collection="false">${v.declarations()}${body}</xml>`;
 };

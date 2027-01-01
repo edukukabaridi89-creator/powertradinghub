@@ -16,9 +16,9 @@ const TIERS = [
 const palXml = async (kind: PalKind) => ({ default: buildPowerPalXml(kind) });
 
 const SOURCES = [
-    { img: 'pal-over', title: 'Power Pal Over', about: 'Before each trade it checks Over 0, Over 1 and Over 2 on recent ticks and buys the one running furthest above its normal rate.', types: ['Over'], power: 82, load: () => palXml('over') },
-    { img: 'pal-under', title: 'Power Pal Under', about: 'Before each trade it checks Under 9, Under 8 and Under 7 on recent ticks and buys the one running furthest above its normal rate.', types: ['Under'], power: 82, load: () => palXml('under') },
-    { img: 'pal-switcher', title: 'Power Pal Switcher', about: 'Picks by itself between Over 0, 1, 2, Under 9, 8, 7 and Differs, whichever stands out most on recent ticks.', types: ['Over', 'Under', 'Differs'], power: 96, load: () => palXml('switcher') },
+    { img: 'pal-over', title: 'Power Pal Over', about: 'Before each trade it checks Over 0, Over 1 and Over 2 on recent ticks and buys the one running furthest above its normal rate. After a loss it recovers with Even or Odd until a win.', types: ['Over', 'Even', 'Odd'], power: 82, load: () => palXml('over') },
+    { img: 'pal-under', title: 'Power Pal Under', about: 'Before each trade it checks Under 9, Under 8 and Under 7 on recent ticks and buys the one running furthest above its normal rate. After a loss it recovers with Even or Odd until a win.', types: ['Under', 'Even', 'Odd'], power: 82, load: () => palXml('under') },
+    { img: 'pal-switcher', title: 'Power Pal Switcher', about: 'Picks by itself between Over 0, 1, 2, Under 9, 8, 7 and Differs, whichever stands out most on recent ticks. After a loss it recovers with Even or Odd until a win.', types: ['Over', 'Under', 'Differs', 'Even', 'Odd'], power: 96, load: () => palXml('switcher') },
     { img: 'free-1', title: 'Bank Hunter', about: 'Over bot that scales its stake as it trades. Open it to see and tweak the rules.', types: ['Over'], power: 35, load: () => import('./bots/dollar-hunter.xml') },
     { img: 'free-2', title: 'Tick Vault', about: 'Over bot built around last-digit statistics. Open it to see and tweak the rules.', types: ['Over'], power: 35, load: () => import('./bots/nexus.xml') },
     { img: 'free-3', title: 'Over 2 Mint', about: 'Over bot with stake scaling and digit-statistics logic. Open it to see and tweak the rules.', types: ['Over'], power: 99, load: () => import('./bots/over-2.xml') },
