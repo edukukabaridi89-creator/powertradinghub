@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { runInAction } from 'mobx';
+import { ai } from './ai-engine';
 import { AiScanner, AiStatus } from './ai-scanner';
 import { LimitPopup } from './limit-popup';
 import React, { useEffect, useRef, useState } from 'react';
@@ -16,12 +18,11 @@ import './nexus.scss';
 
 /** Small, draggable spinning "AI" circle. Tap it to open the AI Scanner. */
 const AiOrb = observer(() => {
-    const [open, setOpen] = useState(false);
     const [pos, setPos] = useState(() => (window.innerWidth > 1024 ? { x: 18, y: window.innerHeight - 160 } : { x: window.innerWidth - 56, y: window.innerHeight - 250 }));
     const drag = useRef<any>(null);
     return (
         <>
-        {open && <AiScanner onClose={() => setOpen(false)} />}
+        {ai.open && <AiScanner onClose={() => runInAction(() => (ai.open = false))} />}
         <div
             className={`nx-ai ${nexus.autoOn ? 'is-on' : ''}`}
             style={{ left: pos.x, top: pos.y }}
@@ -34,7 +35,7 @@ const AiOrb = observer(() => {
                 if (d.moved) setPos({ x: Math.min(innerWidth - 52, Math.max(0, e.clientX - d.dx)), y: Math.min(innerHeight - 52, Math.max(0, e.clientY - d.dy)) });
             }}
             onPointerUp={() => {
-                if (drag.current && !drag.current.moved) setOpen(true);
+                if (drag.current && !drag.current.moved) runInAction(() => (ai.open = true));
                 drag.current = null;
             }}
         >

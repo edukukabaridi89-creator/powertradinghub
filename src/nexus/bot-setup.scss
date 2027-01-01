@@ -76,7 +76,7 @@
 .pt-status {
     position: fixed;
     left: 50%;
-    bottom: 76px;
+    bottom: 112px;
     transform: translateX(-50%);
     z-index: 99990;
     display: flex;
@@ -92,3 +92,43 @@
     font-size: 1.25rem;
     button { border: 0; border-radius: 999px; padding: 7px 14px; background: #ff5c6c; color: #fff; font-weight: 700; cursor: pointer; }
 }
+
+.pt-matrix {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-bottom: 14px;
+}
+.pt-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 7px 8px;
+    border-radius: 8px;
+    border: 1px solid #22345c;
+    background: #081127;
+    font-family: 'Roboto Mono', monospace;
+    small { font-size: 1rem; color: #8ea3cf; }
+    b { font-size: 1.6rem; color: #e8f0ff; }
+    span { font-size: 0.95rem; color: #8ea3cf; white-space: nowrap; }
+    i { position: absolute; left: 0; bottom: 0; height: 3px; background: #3b5aa0; }
+    &.is-ready { border-color: #22c55e; b { color: #4ade80; } i { background: #22c55e; } }
+    &.is-trading { border-color: #22d3ee; background: #0d3450; box-shadow: 0 0 12px rgba(34, 211, 238, 0.5); }
+}
+/* a light that runs down the grid on every scan */
+.pt-sweep {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -30%;
+    height: 30%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(transparent, rgba(34, 211, 238, 0.28), transparent);
+    animation: pt-sweep 0.7s linear forwards;
+}
+@keyframes pt-sweep { to { top: 100%; } }
+.pt-status .pt-status__open { background: transparent; padding: 0; text-align: left; font-weight: 400; color: inherit; }

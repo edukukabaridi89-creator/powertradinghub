@@ -139,7 +139,7 @@ export const useAutoEngine = () =>
             if (signal && !auto.signal && !auto.ai) beep();
             if (signal !== auto.signal) runInAction(() => (auto.signal = signal));
             if (seq % 10 === 0 && sc.edge - edgeOf(hub.distribution(sym)) >= DRIFT_POINTS) return expire('drift');
-            if (nexus.autoOn && auto.ai && signal && gate.can(sym, seq)) gate.run(sym, seq, () => place(sym));
+            if (nexus.autoOn && auto.ai && signal && !gate.busy && gate.can(sym, seq)) gate.run(sym, seq, () => place(sym));
         });
         const clock = setInterval(() => {
             if (!auto.scan) return; // nothing to count down

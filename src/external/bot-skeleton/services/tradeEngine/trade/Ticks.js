@@ -13,7 +13,7 @@ import * as constants from './state/constants';
 let tickListenerKey;
 
 const SCAN_SYMBOLS = ['R_10', 'R_25', 'R_50', 'R_75', 'R_100', '1HZ10V', '1HZ15V', '1HZ25V', '1HZ30V', '1HZ50V', '1HZ75V', '1HZ90V', '1HZ100V'];
-const SCAN_TTL_MS = 15000;
+const SCAN_TTL_MS = 5000;
 let scan_cache = { at: 0, count: 0, data: {} };
 
 const digitPct = (digits, kind, d) => {
@@ -55,18 +55,34 @@ export default Engine =>
             }
         }
 
+        /* Nexus: bots that wait for a run of 0, 1 or 2 digits (Over 2 Mint) say what they need and what they see. */
+        noteDigitRun(tick, now) {
+            const workspace = window.Blockly?.derivWorkspace;
+            if (!workspace?.getAllVariables?.().some(v => v.name === 'DigitsOver2')) return false;
+            if (this.store.getState().scope !== constants.BEFORE_PURCHASE) return true;
+            const pip = this.getPipSize();
+            this.recent_digits = [...(this.recent_digits || []), getLastDigit(Number(tick.quote).toFixed(pip))].slice(-3);
+            if (now - (this.last_wait_note_at || 0) < 5000) return true;
+            this.last_wait_note_at = now;
+            const need = workspace.getAllBlocks().find(b => b.type === 'variables_set' && b.getField('VAR')?.getText() === 'Nono');
+            const count = need?.getInputTargetBlock('VALUE')?.getFieldValue('NUM') || 3;
+            notify('info', `Looking for the last ${count} digits to all be 0, 1 or 2. Latest on ${this.symbol}: ${this.recent_digits.join(', ')}. Not trading yet.`);
+            return true;
+        }
+
         /* Nexus: tell the Journal what the bot is doing while it waits (no trade for 20 s), so the user can see it has not hung. */
         noteWaiting(tick) {
             try {
                 const now = Date.now();
                 if (!this.wait_note_started) this.wait_note_started = now;
+                if (this.noteDigitRun(tick, now)) return;
                 if (this.store.getState().scope !== constants.BEFORE_PURCHASE) return;
                 const since = Math.max(this.last_activity_at || this.wait_note_started, this.last_wait_note_at || 0);
                 if (now - since < 20000) return;
                 this.last_wait_note_at = now;
                 const symbol = this.symbol || this.options?.symbol;
                 const digit = getLastDigit(Number(tick.quote).toFixed(this.getPipSize()));
-                notify('info', `Still running. Waiting for the entry condition on ${symbol} (latest last digit: ${digit}). No trade has been placed yet; the bot will buy as soon as the condition is met.`);
+                notify('info', `Waiting on ${symbol}: latest last digit ${digit}. This bot's entry rule is not met yet, so nothing has been bought.`);
             } catch (e) {
                 // the Journal note is optional
             }
@@ -119,16 +135,20 @@ export default Engine =>
                 if (above ? pct < Number(threshold) : pct > Number(threshold)) return;
                 if (!best || (above ? pct > best.pct : pct < best.pct)) best = { sym, pct };
             });
+            // Journal: say what is being looked for and what the markets show right now
+            const readings = symbols
+                .map(sym => ({ sym, digits: (scan_cache.data[sym] || []).slice(-n) }))
+                .filter(r => r.digits.length)
+                .map(r => ({ sym: r.sym, pct: digitPct(r.digits, kind, Number(digit)) }))
+                .sort((x, y) => (above ? y.pct - x.pct : x.pct - y.pct));
             const note_key = best ? best.sym : 'none';
-            if (note_key !== this.last_scan_note || Date.now() - (this.last_scan_note_at || 0) > 30000) {
+            if (note_key !== this.last_scan_note || Date.now() - (this.last_scan_note_at || 0) > 5000) {
                 this.last_scan_note = note_key;
                 this.last_scan_note_at = Date.now();
-                notify(
-                    'info',
-                    best
-                        ? `Market scan (${symbols.length} market${symbols.length === 1 ? '' : 's'}, last ${n} ticks): best is ${best.sym} with ${kind} at ${best.pct.toFixed(1)}%.${best.sym !== (this.symbol || this.options.symbol) ? ' Moving there.' : ' Already on it.'}`
-                        : `Market scan (${symbols.length} market${symbols.length === 1 ? '' : 's'}, last ${n} ticks): no market meets the condition yet. Waiting and scanning again.`
-                );
+                const goal = `Looking for ${kind} ${above ? 'at or above' : 'at or below'} ${Number(threshold)}% (last ${n} ticks, ${symbols.length} market${symbols.length === 1 ? '' : 's'}).`;
+                const top = best || readings[0];
+                const now = top ? ` ${best ? 'Found' : 'Closest'}: ${top.sym} at ${top.pct.toFixed(0)}%.` : ' No ticks received yet.';
+                notify('info', `${goal}${now} ${best ? 'Entering.' : 'Not trading yet.'}`);
             }
             if (!best) return '';
             if (best.sym !== (this.symbol || this.options.symbol)) await this.switchTrade({ symbol: best.sym });

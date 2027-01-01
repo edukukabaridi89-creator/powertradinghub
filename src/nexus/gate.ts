@@ -5,6 +5,10 @@ import { speedState } from './speed';
 export class SpeedGate {
     private pending = 0;
     private last: Record<string, number> = {};
+    /** A trade is still open. Anything using martingale or limits must wait for it, whatever the speed. */
+    get busy() {
+        return this.pending > 0;
+    }
     can(symbol: string, seq: number) {
         const m = speedState.mode;
         if (m === 'TURBO') return true; // every tick, no waiting

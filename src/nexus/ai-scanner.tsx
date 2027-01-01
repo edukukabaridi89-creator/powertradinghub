@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { observer } from 'mobx-react-lite';
+import { runInAction } from 'mobx';
 import { ai, startAiRun, stopAi } from './ai-engine';
-import { MODES, type Mode } from './ai-logic';
+import { MODES, WINDOW, type Mode } from './ai-logic';
 import { riskProblem, type Risk } from './bot-risk';
+import { symbolName } from './config';
 import { hub } from './ticks-hub';
 import './bot-setup.scss';
 
@@ -13,8 +15,26 @@ const FIELDS: { key: keyof Risk; label: string }[] = [
     { key: 'stopLoss', label: 'Stop loss' },
 ];
 
+/** Every market side by side: what the scanner sees right now. */
+const Matrix = observer(() => (
+    <div className='pt-matrix' aria-label='Market scan'>
+        <span className='pt-sweep' key={ai.scans} />
+        {ai.board.map(r => (
+            <div key={r.symbol} className={`pt-cell${r.ready ? ' is-ready' : ''}${r.symbol === ai.trading ? ' is-trading' : ''}`}>
+                <small>{symbolName(r.symbol).replace('Volatility ', 'V').replace(' Index', '')}</small>
+                <b>{r.pct.toFixed(0)}%</b>
+                <span>
+                    {r.label} · {r.need}%
+                </span>
+                <i style={{ width: `${Math.min(100, (r.pct / r.need) * 100)}%` }} />
+            </div>
+        ))}
+    </div>
+));
+
 /** Pop-up opened by the AI button: pick a trade type, set the limits, start. */
 export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
+    const [margin, setMargin] = useState('8');
     const [mode, setMode] = useState<Mode | null>(null);
     const [values, setValues] = useState({ stake: '1', martingale: '2', takeProfit: '5', stopLoss: '20' });
     const risk: Risk = { stake: Number(values.stake), martingale: Number(values.martingale), takeProfit: Number(values.takeProfit), stopLoss: Number(values.stopLoss) };
@@ -37,6 +57,7 @@ export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
                         <p>
                             <b>{ai.title}</b>: {ai.status}
                         </p>
+                        <Matrix />
                         <dl>
                             <dt>Won / Lost</dt>
                             <dd>
@@ -54,7 +75,7 @@ export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
                         {ai.status && <p>{ai.status}</p>}
                         <div className='pt-modes'>
                             {MODES.map(m => (
-                                <button key={m.id} type='button' onClick={() => setMode(m.id)}>
+                                <button key={m.id} type='button' onClick={() => (setMode(m.id), setMargin(`${m.margin}`))}>
                                     <b>{m.title}</b>
                                     <span>{m.note}</span>
                                 </button>
@@ -66,11 +87,12 @@ export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
                         onSubmit={e => {
                             e.preventDefault();
                             if (problem) return;
-                            startAiRun(chosen.id, chosen.title, risk);
-                            onClose();
+                            startAiRun(chosen.id, chosen.title, Math.max(0, Number(margin) || 0), risk);
                         }}
                     >
-                        <p>{chosen.title}: scans every volatility before each trade and changes market after a loss.</p>
+                        <p>
+                            {chosen.title}: scans every volatility (last {WINDOW} ticks) and moves market only when the scan finds a stronger one.
+                        </p>
                         <div className='pt-fields'>
                             {FIELDS.map(f => (
                                 <label key={f.key}>
@@ -79,6 +101,13 @@ export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
                                 </label>
                             ))}
                         </div>
+                        <div className='pt-fields'>
+                            <label>
+                                <span>Enter only when this many % points above normal</span>
+                                <input type='number' inputMode='numeric' min='0' max='40' value={margin} onChange={e => setMargin(e.target.value)} />
+                            </label>
+                        </div>
+                        <p>Example: Even is normally 50%, so 8 means it waits for 58% or more.</p>
                         {problem && <p className='pt-error'>{problem}</p>}
                         <p>These markets are random. Scanning cannot predict the next tick, and you can lose money.</p>
                         <div className='pt-actions'>
@@ -98,11 +127,11 @@ export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
 
 /** Small bar shown while the scanner is trading, so it can be stopped from anywhere. */
 export const AiStatus = observer(() =>
-    ai.running ? (
+    ai.running && !ai.open ? (
         <div className='pt-status'>
-            <span>
+            <button type='button' className='pt-status__open' onClick={() => runInAction(() => (ai.open = true))}>
                 {ai.status} · P/L {ai.total.toFixed(2)}
-            </span>
+            </button>
             <button type='button' onClick={() => stopAi()}>
                 Stop
             </button>

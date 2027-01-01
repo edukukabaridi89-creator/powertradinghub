@@ -36,8 +36,10 @@ export const buildPowerPalXml = (kind: PalKind): string => {
             ? [v.set('Best Edge', v.get('Edge')), v.set('Pick', num(0))]
             : [ifElse(compare('GT', v.get('Edge'), v.get('Best Edge')), chain([v.set('Best Edge', v.get('Edge')), v.set('Pick', num(i))]))]),
     ]);
+    const nameOf = ({ side, digit }: Option) => `${side === 'DIGITOVER' ? 'Over' : side === 'DIGITUNDER' ? 'Under' : 'Differs'} ${digit}`;
     const buy = ({ side, digit }: Option, i: number) =>
         chain([
+            notify('success', `Checked ${options.length} choices on recent ticks. Strongest: ${nameOf({ side, digit })}. Buying it.`),
             switchTrade('', String(digit)),
             i === 0 ? `<block type="purchase"><field name="PURCHASE_LIST">${side}</field></block>` : `<block type="nx_purchase_any"><field name="CONTRACT">${side}</field></block>`,
         ]);
