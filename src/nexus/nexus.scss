@@ -343,18 +343,9 @@ body.theme--light .app-header, body.theme--light header.app-header { background:
 .nx-eye__head { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: 0 0.6rem; font-size: 1.4rem; }
 .nx-eye__note { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.4rem; border: 1px solid var(--nx-border); border-radius: 1rem; background: var(--nx-card); font-size: 1.4rem; .nx-btn { width: auto; } }
 
-/* Digit circles in Bot Builder: bigger, and readable in both themes */
+/* Bot Builder toolbar button for the digit circles */
 .toolbar__icon.nx-mc-btn { min-width: 30px; min-height: 30px; svg { width: 28px !important; height: 28px !important; } }
-.nx-mc .nx-dc--sm {
-    .nx-circles { --size: 52px; gap: 2rem 0.6rem; justify-content: center; }
-    .nx-circle { b { font-size: 1.8rem; } span { font-size: 1.1rem; font-weight: 700; color: var(--nx-text); } }
-}
-body.theme--dark {
-    .nx-mc { border-color: #56627a; }
-    .nx-circle { background: conic-gradient(var(--c) var(--p), #5b6578 0); color: #fff; span { color: #dbe3f0; } }
-    .nx-circle.is-top1, .nx-circle.is-top2, .nx-circle.is-low1, .nx-circle.is-low2 { background: var(--c); }
-    .nx-circle.is-last { box-shadow: 0 0 0 4px #ffd54a; }
-    .nx-cursor, .qt-cursor { color: #ffd54a; }
-}
-body .nx-circle.is-top1, body .nx-circle.is-top2, body .nx-circle.is-low1, body .nx-circle.is-low2 { background: var(--c); }
+/* the cursor is the only thing that changes in dark mode: plain white, so it shows without looking like a rank colour */
+body.theme--dark .nx-cursor, body.theme--dark .qt-cursor { color: #fff; }
+
 .nx-check input[type='checkbox'] { appearance: auto; -webkit-appearance: checkbox; opacity: 1; flex: none; width: 1.8rem; height: 1.8rem; margin: 0.3rem 0 0; accent-color: #12397d; }
