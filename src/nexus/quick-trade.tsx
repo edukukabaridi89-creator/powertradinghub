@@ -87,17 +87,17 @@ export const QuickTrade = observer(({ bulk = false }: { bulk?: boolean }) => {
     const currency = (client.is_logged_in && client.currency) || 'USD';
     const runs = bulk ? count : 1;
     // 1st and 2nd highest, 2nd lowest and lowest share: green, blue, yellow, red
-    const order = dist.map((_, d) => d).sort((a, b) => dist[b] - dist[a]);
+    const order = dist.map((_, d) => d).sort((a, b) => dist[b] - dist[a] || a - b);
     const rank = (d: number) =>
         !digits.length ? '' : d === order[0] ? 'is-most' : d === order[1] ? 'is-second' : d === order[8] ? 'is-low' : d === order[9] ? 'is-least' : '';
 
-    // the cursor slides under whichever digit the latest tick ended on
+    // same downward cursor as DCircles: it slides above whichever digit the latest tick ended on
     const circles = useRef<HTMLDivElement>(null);
     const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
     useLayoutEffect(() => {
         const place = () => {
             const el = last === undefined ? null : (circles.current?.children[last] as HTMLElement | undefined);
-            const next = el ? { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight } : null;
+            const next = el ? { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop } : null;
             setCursor(old => (old?.x === next?.x && old?.y === next?.y ? old : next));
         };
         place();
@@ -171,13 +171,13 @@ export const QuickTrade = observer(({ bulk = false }: { bulk?: boolean }) => {
                                 <small>{digits.length ? p.toFixed(1) : '--'}%</small>
                             </button>
                         ))}
-                        {cursor && <span className='qt-cursor' style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }} aria-hidden='true' />}
+                        {cursor && <span className='qt-cursor' style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }} aria-hidden='true'>▼</span>}
                     </div>
                     <p className='qt-key'>
-                        <span className='is-most'>Highest</span>
-                        <span className='is-second'>2nd highest</span>
-                        <span className='is-low'>2nd lowest</span>
-                        <span className='is-least'>Lowest</span>
+                        <span className='is-most'>Most</span>
+                        <span className='is-second'>2nd most</span>
+                        <span className='is-low'>2nd least</span>
+                        <span className='is-least'>Least</span>
                     </p>
                     <p className='qt-hint'>{group.digit ? <>Tap a circle to set the barrier digit: <b>{digit}</b></> : `Last digit: ${last ?? '—'}`}</p>
                 </>
