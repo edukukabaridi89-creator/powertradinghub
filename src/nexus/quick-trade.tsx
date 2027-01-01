@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
 import { SYMBOLS } from './config';
@@ -86,7 +86,24 @@ export const QuickTrade = observer(({ bulk = false }: { bulk?: boolean }) => {
     const group = GROUPS.find(g => g.id === groupId)!;
     const currency = (client.is_logged_in && client.currency) || 'USD';
     const runs = bulk ? count : 1;
-    const top = Math.max(...dist), low = Math.min(...dist);
+    // 1st and 2nd highest, 2nd lowest and lowest share: green, blue, yellow, red
+    const order = dist.map((_, d) => d).sort((a, b) => dist[b] - dist[a]);
+    const rank = (d: number) =>
+        !digits.length ? '' : d === order[0] ? 'is-most' : d === order[1] ? 'is-second' : d === order[8] ? 'is-low' : d === order[9] ? 'is-least' : '';
+
+    // the cursor slides under whichever digit the latest tick ended on
+    const circles = useRef<HTMLDivElement>(null);
+    const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+    useLayoutEffect(() => {
+        const place = () => {
+            const el = last === undefined ? null : (circles.current?.children[last] as HTMLElement | undefined);
+            const next = el ? { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight } : null;
+            setCursor(old => (old?.x === next?.x && old?.y === next?.y ? old : next));
+        };
+        place();
+        window.addEventListener('resize', place);
+        return () => window.removeEventListener('resize', place);
+    });
 
     const buy = async (type: string) => {
         if (!client.is_logged_in) return setStatus({ text: 'Log in to place trades.', tone: 'bad' });
@@ -140,12 +157,12 @@ export const QuickTrade = observer(({ bulk = false }: { bulk?: boolean }) => {
 
             {groupId !== 'rf' ? (
                 <>
-                    <div className='qt-circles'>
+                    <div className='qt-circles' ref={circles}>
                         {dist.map((p, d) => (
                             <button
                                 key={d}
                                 type='button'
-                                className={`qt-circle ${digits.length && p === top ? 'is-most' : ''} ${digits.length && p === low ? 'is-least' : ''} ${d === last ? 'is-last' : ''} ${group.digit && d === digit ? 'is-picked' : ''}`}
+                                className={`qt-circle ${rank(d)} ${d === last ? 'is-last' : ''} ${group.digit && d === digit ? 'is-picked' : ''}`}
                                 onClick={() => group.digit && setDigit(d)}
                                 aria-label={group.digit ? `Use ${d} as barrier digit` : `Digit ${d}`}
                                 aria-pressed={group.digit ? d === digit : undefined}
@@ -154,7 +171,14 @@ export const QuickTrade = observer(({ bulk = false }: { bulk?: boolean }) => {
                                 <small>{digits.length ? p.toFixed(1) : '--'}%</small>
                             </button>
                         ))}
+                        {cursor && <span className='qt-cursor' style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }} aria-hidden='true' />}
                     </div>
+                    <p className='qt-key'>
+                        <span className='is-most'>Highest</span>
+                        <span className='is-second'>2nd highest</span>
+                        <span className='is-low'>2nd lowest</span>
+                        <span className='is-least'>Lowest</span>
+                    </p>
                     <p className='qt-hint'>{group.digit ? <>Tap a circle to set the barrier digit: <b>{digit}</b></> : `Last digit: ${last ?? '—'}`}</p>
                 </>
             ) : (
