@@ -81,6 +81,20 @@ class NexusStore {
         }
     };
 
+    /** Picks a market everywhere. True when Bot Builder's market block now holds it. */
+    selectMarket = (s: string): boolean => {
+        this.symbol = s;
+        try {
+            const field = B()?.derivWorkspace?.getBlocksByType('trade_definition_market')?.[0]?.getField('SYMBOL_LIST');
+            if (!field) return false;
+            if (field.getValue() !== s) field.setValue(s);
+            return field.getValue() === s;
+        } catch (e) {
+            console.warn('[nexus] could not set Blockly symbol', e);
+            return false;
+        }
+    };
+
     /** Blockly -> store (one-way pull), used after a bot is imported. */
     pullSymbol = () => {
         const v = B()?.derivWorkspace?.getBlocksByType('trade_definition_market')?.[0]?.getFieldValue('SYMBOL_LIST');

@@ -3,6 +3,7 @@ import { runInAction } from 'mobx';
 import { ai } from './ai-engine';
 import { AiScanner, AiStatus } from './ai-scanner';
 import { LimitPopup } from './limit-popup';
+import { SignalRunBar } from './signal-run-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useDevice } from '@deriv-com/ui';
@@ -68,6 +69,7 @@ export const NexusMount = observer(() => {
         <>
             <AiOrb />
             <AiStatus />
+            <SignalRunBar />
             <GreetingPopup />
             <DemoLimitPopup />
             <LimitPopup />

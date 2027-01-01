@@ -18,3 +18,7 @@ Environment variables set on the host override the defaults in `config.ts`.
 Fill `GD_CLIENT_ID`, `GD_APP_ID` (the Google Cloud project number) and `GD_API_KEY` in `.env.production`, then rebuild.
 In Google Cloud: enable the Google Drive API and Google Picker API, create a Web OAuth client with the site URL
 as an authorised JavaScript origin, and restrict the API key to the site URL.
+
+## Deriv branding
+Keep the site's own logo as the favicon. The header strip says it is powered by the Deriv API and is an independent
+third-party site; do not use Deriv's logo as the site icon.

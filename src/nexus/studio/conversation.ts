@@ -1,4 +1,5 @@
 import { extract, parseAnswer, type Slot } from './nlu';
+import { FINISH, UNSURE } from './tidy';
 import {
     ADV_KEYS, advancedOn, barrierRange, canPickBest, describe, oppositeOf, supportsCap, durationRange, isComplete, marketLabel, MARKETS, MIN_STAKE, needsBarrier, NO_LIMIT, PROGRESSIONS, progressionOf, SIDE_LABEL, summaryRows,
     type Draft, type Side,
@@ -151,6 +152,32 @@ const interpret = (text: string, expecting: Slot | null): Draft => {
     return patch;
 };
 
+/** A safe, ordinary value for a question the user would rather not answer. Always shown back so it can be changed. */
+const suggestion = (slot: Slot, d: Draft): Draft => {
+    const stake = d.stake ?? 0.5;
+    switch (slot) {
+        case 'symbol': return { symbol: 'R_100' };
+        case 'side': return { side: 'DIGITEVEN' };
+        case 'barrier': return { barrier: barrierRange(d.side!)[0] + (d.side === 'DIGITOVER' ? 2 : d.side === 'DIGITUNDER' ? 6 : 0) };
+        case 'stake': return { stake: 0.5 };
+        case 'duration': return { duration: durationRange(d.side)[0] };
+        case 'progression': return { progression: 'flat' };
+        case 'multiplier': return { multiplier: 2 };
+        case 'unit': return { unit: 1 };
+        case 'maxStake': return { maxStake: round2(stake * 16) };
+        case 'takeProfit': return { takeProfit: round2(stake * 10) };
+        case 'stopLoss': return { stopLoss: round2(stake * 20) };
+        case 'entry': return { entry: { mode: 'any' } };
+        case 'entryDigit': return { entry: { mode: 'any' } };
+        case 'advanced': return { advanced: true };
+        case 'recoverKind': return { recover: 'opposite' };
+        case 'recoverSide': return { recoverSide: 'DIGITEVEN' };
+        case 'recoverBarrier': return { recoverBarrier: 4 };
+        case 'switchAfter': return { switchAfter: 2 };
+        case 'switchMarkets': return { switchMarkets: ['R_10', 'R_25', 'R_50'].filter(m => m !== d.symbol) };
+    }
+};
+
 const merge = (d: Draft, patch: Draft): Draft => {
     const out: Draft = { ...d };
     (Object.keys(patch) as (keyof Draft)[]).forEach(k => {
@@ -242,8 +269,22 @@ export const step = (prev: Draft, input: Input, expecting: Slot | null): Turn =>
     let d: Draft = { ...prev };
     input.clear?.forEach(k => delete d[k]);
     if (input.patch) d = merge(d, input.patch);
-    if (input.text) d = merge(d, interpret(input.text, expecting));
     const notes: string[] = [];
+    const text = input.text ?? '';
+    if (expecting && UNSURE.test(text) && !FINISH.test(text)) {
+        d = merge(d, suggestion(expecting, d));
+        notes.push('I picked a common value for you. You can change it before creating the bot.');
+    } else if (text) {
+        d = merge(d, interpret(text.replace(FINISH, ' '), expecting));
+        if (FINISH.test(text)) {
+            for (let i = 0; i < 20; i++) {
+                const missing = nextSlot(d);
+                if (!missing) break;
+                d = merge(d, suggestion(missing, d));
+            }
+            notes.push('I filled in the rest with common values. Check them before you create the bot.');
+        }
+    }
     d = sanitize(d, notes);
 
     const say = [...notes];

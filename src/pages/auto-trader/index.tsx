@@ -16,6 +16,7 @@ const Banner = observer(() => {
     let cls = 'idle', text = `No scan yet. Click Scan Markets to find the best volatility for ${label}.`;
     if (sc?.expired === 'time') (cls = 'expired'), (text = 'Scan expired — new scan needed.');
     else if (sc?.expired === 'drift') (cls = 'expired'), (text = "Strategy expired — the market's digit pattern changed. New scan needed.");
+    else if (sc && auto.ai && nexus.autoOn && auto.armed) (cls = 'signal'), (text = `${symbolName(sc.symbol)} · entry found. Trading ${label} again and again until target profit, stop loss or STOP.`);
     else if (sc && auto.signal) (cls = 'signal'), (text = auto.ai && nexus.autoOn ? `Cursor is on ${sc.trigger} — AI is entering ${label} now.` : `ENTRY SIGNAL — the cursor is on ${sc.trigger}. Run ${label} now!`);
     else if (sc) (cls = 'ready'), (text = `${symbolName(sc.symbol)} · wait for the cursor to land on ${sc.trigger}${auto.ai && nexus.autoOn ? ' — AI is waiting.' : '.'}  Valid for ${mmss(left)}`);
     return <div className={`nx-banner nx-banner--${cls}`}>{text}</div>;
@@ -37,8 +38,15 @@ export const AutoTraderPage = observer(() => {
 
                 <label className='nx-check'>
                     <input type='checkbox' checked={auto.ai} onChange={e => ((auto.ai = e.target.checked), (nexus.autoOn = false))} />
-                    <span>Let AI find the entry point and run<small>{auto.ai ? 'AI trades when the cursor lands on the entry digit.' : "You trade yourself when the entry signal appears."}</small></span>
+                    <span>Let AI find the entry point and run<small>{auto.ai ? 'Waits for the entry digit once, then keeps trading until target profit, stop loss or STOP.' : "You trade yourself when the entry signal appears."}</small></span>
                 </label>
+
+                {auto.ai && (
+                    <label className='nx-check'>
+                        <input type='checkbox' checked={auto.waitAgain} onChange={e => (auto.waitAgain = e.target.checked)} />
+                        <span>After a loss, wait for the entry point again</span>
+                    </label>
+                )}
 
                 <label className='nx-check'>
                     <input type='checkbox' checked={auto.mg.on} onChange={e => (auto.mg.on = e.target.checked)} />

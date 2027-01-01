@@ -54,6 +54,7 @@ import {
     RiskCalculatorPage,
     HedgeHub,
     Signals,
+    WideEye,
     ManualTrader,
     MyBots,
     NexusPage,
@@ -105,6 +106,7 @@ const AppWrapper = observer(() => {
         'bot_studio',
         'my_bots',
         'dcircles',
+        'wide_eye',
         'signals',
         'hedge_hub',
         'bulk_trader',
@@ -476,6 +478,11 @@ const AppWrapper = observer(() => {
                             <div label={<Localize i18n_default_text='DCircles' />} id='id-dcircles'>
                                 <NexusPage>
                                     <DCircles />
+                                </NexusPage>
+                            </div>
+                            <div label={<><Localize i18n_default_text='Wide Eye' /><span className='nx-new'>NEW</span></>} id='id-wide-eye'>
+                                <NexusPage>
+                                    <WideEye />
                                 </NexusPage>
                             </div>
                             <div label={<Localize i18n_default_text='Signals' />} id='id-signals'>

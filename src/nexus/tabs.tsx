@@ -13,6 +13,7 @@ export const PremiumBots = page(() => import('@/pages/premium-bots'), 'PremiumBo
 export const BotStudio = page(() => import('@/pages/bot-studio'), 'BotStudio');
 export const MyBots = page(() => import('@/pages/my-bots'), 'MyBots');
 export const DCircles = page(() => import('@/pages/dcircles'), 'DCircles');
+export const WideEye = page(() => import('@/pages/wide-eye'), 'WideEye');
 export const Signals = page(() => import('@/pages/signals'), 'Signals');
 export const HedgeHub = page(() => import('@/pages/hedge-hub'), 'HedgeHub');
 export const BulkTrader = page(() => import('@/pages/bulk-trader'), 'BulkTrader');

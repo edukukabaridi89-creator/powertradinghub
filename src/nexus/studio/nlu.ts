@@ -1,4 +1,5 @@
 import { MARKETS, NO_LIMIT } from './bot-spec';
+import { tidy } from './tidy';
 import type { DigitOp, Draft, Entry, Progression, Side } from './bot-spec';
 
 export type Slot = 'symbol' | 'side' | 'barrier' | 'stake' | 'duration' | 'progression' | 'multiplier' | 'unit' | 'maxStake' | 'takeProfit' | 'stopLoss' | 'entry' | 'entryDigit' | 'advanced' | 'recoverKind' | 'recoverSide' | 'recoverBarrier' | 'switchAfter' | 'switchMarkets';
@@ -10,7 +11,7 @@ const TENS = 'twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety';
 
 /** Lower-cases and turns spoken numbers into digits ("zero point five" -> 0.5, "five dollars" -> $5). */
 export const normalize = (raw: string): string => {
-    let t = ` ${raw.toLowerCase().replace(/[“”]/g, '"').replace(/[’]/g, "'")} `;
+    let t = ` ${tidy(raw).replace(/[“”]/g, '"')} `;
     t = t.replace(/(\d),(\d{3})\b/g, '$1$2');
     t = t.replace(/\b(?:(?:one|a)\s+)?hundred\b/g, ' 100 '); // "one hundred" / "a hundred" -> 100
     t = t.replace(new RegExp(`\\b(${TENS})[\\s-]+(one|two|three|four|five|six|seven|eight|nine)\\b`, 'g'), (_m, a, b) => String(WORDS[a] + WORDS[b]));

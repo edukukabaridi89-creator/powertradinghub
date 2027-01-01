@@ -34,6 +34,8 @@ export const auto = observable({
     scan: null as Scan | null,
     now: Date.now(),
     signal: false,
+    armed: false, // the entry digit has been touched: keep buying
+    waitAgain: false, // after a loss, wait for the entry digit again
     losses: 0,
     wins: 0,
     lost: 0,
@@ -87,8 +89,12 @@ export const nextStake = () => {
     return Math.round(auto.stake * auto.mg.mult ** step * 100) / 100;
 };
 
+let atRisk = 0; // stakes of trades that have not settled yet
 const place = async (symbol: string) => {
-    const r = await dispatch({ symbol, contract_type: auto.type, stake: nextStake(), barrier: needsBarrier() ? auto.barrier : undefined, source: 'auto' });
+    const stake = nextStake();
+    atRisk += stake;
+    const r = await dispatch({ symbol, contract_type: auto.type, stake, barrier: needsBarrier() ? auto.barrier : undefined, source: 'auto' });
+    atRisk = Math.max(0, atRisk - stake);
     runInAction(() => {
         if (r.error) {
             nexus.autoOn = false;
@@ -96,6 +102,7 @@ const place = async (symbol: string) => {
             return;
         }
         auto.pnl += r.profit ?? 0;
+        if (!r.won && auto.waitAgain) auto.armed = false;
         if (r.won) (auto.wins++, (auto.losses = 0));
         else (auto.lost++, (auto.losses = auto.mg.on && auto.losses >= auto.mg.max ? 0 : auto.losses + 1)); // cycle back after max steps
         auto.last = `${r.won ? 'Won' : 'Lost'} ${Math.abs(r.profit ?? 0).toFixed(2)}`;
@@ -110,6 +117,7 @@ const place = async (symbol: string) => {
 export const startAi = () => {
     if (limitHit(auto.pnl, auto)) runInAction(() => (auto.pnl = 0)); // a new session after a limit was hit
     if (!auto.scan || auto.scan.expired) return nexus.log('Scan the markets first — new scan needed.');
+    runInAction(() => (auto.armed = false));
     nexus.autoOn = true;
 };
 export const runNow = () => {
@@ -139,16 +147,26 @@ export const useAutoEngine = () =>
             const signal = hub.feed(sym)?.digits.at(-1) === sc.trigger;
             if (signal && !auto.signal && !auto.ai) beep();
             if (signal !== auto.signal) runInAction(() => (auto.signal = signal));
-            if (seq % 10 === 0 && sc.edge - edgeOf(hub.distribution(sym)) >= DRIFT_POINTS) return expire('drift');
+            const running = nexus.autoOn && auto.ai;
+            if (running && signal && !auto.armed) runInAction(() => (auto.armed = true));
+            // a run that has started goes on to its target, stop loss or Stop; only an idle scan expires
+            if (!(running && auto.armed) && seq % 10 === 0 && sc.edge - edgeOf(hub.distribution(sym)) >= DRIFT_POINTS) return expire('drift');
             // Turbo: every entry at the same stake, with open trades counted against the stop loss. Otherwise one at a time.
-            const free = speedState.mode === 'TURBO' ? !breaksStopLoss(auto.pnl, auto.stake * (gate.open + 1), auto.stopLoss) : !gate.busy;
-            if (nexus.autoOn && auto.ai && signal && free && gate.can(sym, seq)) gate.run(sym, seq, () => place(sym));
+            if (!running || !auto.armed || !gate.can(sym, seq) || (speedState.mode !== 'TURBO' && gate.busy)) return;
+            const stake = nextStake();
+            if (breaksStopLoss(auto.pnl, atRisk + stake, auto.stopLoss)) {
+                if (gate.busy) return;
+                runInAction(() => (nexus.autoOn = false));
+                showLimit({ kind: 'loss', total: Math.round(auto.pnl * 100) / 100, limit: auto.stopLoss, bot: 'Auto Trader', currency: nexus.root?.client?.currency || 'USD', blocked: stake });
+                return;
+            }
+            gate.run(sym, seq, () => place(sym));
         });
         const clock = setInterval(() => {
             if (!auto.scan) return; // nothing to count down
             runInAction(() => (auto.now = Date.now()));
             const sc = auto.scan;
-            if (sc && !sc.expired && Date.now() - sc.takenAt > auto.ttl * 1000) expire('time');
+            if (sc && !sc.expired && !(nexus.autoOn && auto.armed) && Date.now() - sc.takenAt > auto.ttl * 1000) expire('time');
         }, 1000);
         return () => (off(), clearInterval(clock));
     }, []);

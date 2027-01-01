@@ -39,10 +39,13 @@ export const setBuilderSymbol = (sym: string): boolean => {
 /** Toolbar icon that replaces the Save button. */
 export const MiniCirclesButton = observer(() => (
     <span id='db-toolbar__circles-button' className={`toolbar__icon nx-mc-btn ${miniCircles.open ? 'is-on' : ''}`} onClick={toggleMiniCircles} role='button' aria-label='Digit circles' aria-pressed={miniCircles.open}>
-        <svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' aria-hidden='true'>
-            {[5, 12, 19].map(x => [6, 13].map(y => <circle key={`${x}${y}`} cx={x} cy={y} r='2.6' />))}
-            <path d='M4 20h16' strokeLinecap='round' />
-            <path d='M12 17.4v2.4' strokeLinecap='round' />
+        {/* its own colours, so it reads the same on the light and the dark toolbar */}
+        <svg width='30' height='30' viewBox='0 0 30 30' aria-hidden='true'>
+            <rect x='1' y='1' width='28' height='28' rx='8' style={{ fill: '#ff8a00' }} />
+            {[[8, 11], [15, 11], [22, 11], [8, 19], [15, 19], [22, 19]].map(([x, y], i) => (
+                <circle key={i} cx={x} cy={y} r='2.7' style={{ fill: i === 4 ? '#0b1b33' : '#fff' }} />
+            ))}
+            <path d='M12.4 25.2 15 22.8l2.6 2.4z' style={{ fill: '#0b1b33' }} />
         </svg>
     </span>
 ));
