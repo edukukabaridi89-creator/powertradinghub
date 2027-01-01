@@ -1,13 +1,13 @@
 {
-    "brand_name": "YourBrand",
-    "brand_domain": "yourbrand.com",
+    "brand_name": "Power Trading Hub",
+    "brand_domain": "powertradinghub.com",
     "brand_hostname": {
         "staging": "staging.yourbrand.com/dashboard",
         "production": "yourbrand.com/dashboard"
     },
-    "domain_name": "YourBrand.com",
+    "domain_name": "PowerTradingHub.com",
     "colors": {
-        "primary": "#12a66a",
+        "primary": "#12397d",
         "secondary": "#64748b",
         "tertiary": "#8b5cf6",
         "success": "#10b981",

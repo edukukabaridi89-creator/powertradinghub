@@ -803,3 +803,9 @@
     width: 2.2rem;
     height: 2.2rem;
 }
+
+/* Keep the account flag / badge close to the balance */
+.acc-info {
+    .acc-info__id-icon { margin-right: 0; }
+    .acc-info__content { margin-inline-start: 0.5rem; }
+}

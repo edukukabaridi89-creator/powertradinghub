@@ -1,5 +1,3 @@
-import { openXmlInBotBuilder } from '@/nexus/open-bot';
-
 /**
  * PREMIUM BOTS: add or edit bots here. Each needs a title, a short description (`about`; keep it free of specific markets,
  * they can be changed once the bot is open), a few feature tags and an XML file in ./bots. The banner text and badge wording
@@ -17,7 +15,7 @@ const SOURCES: { title: string; about: string; tags: string[]; art: PremiumArt; 
     },
     {
         title: 'CashScript',
-        about: 'Moves to the next market on every trade and buys Over 1. The stake is multiplied after a loss and returns to the starting stake after a win. It keeps going until you stop it.',
+        about: 'Moves to the next market on every trade and buys Over 1. The stake is multiplied after a loss and returns to the starting stake after a win. It stops at your target profit or stop loss.',
         tags: ['Over 1', 'Market rotation', 'Martingale'],
         art: 'rotate',
         load: () => import('./bots/tradescript.xml'),
@@ -48,4 +46,3 @@ const SOURCES: { title: string; about: string; tags: string[]; art: PremiumArt; 
 export const PREMIUM_BOTS = SOURCES.map((s, i) => ({ n: i + 1, ...s }));
 export type PremiumBot = (typeof PREMIUM_BOTS)[number];
 
-export const openPremiumBot = async (bot: PremiumBot): Promise<boolean> => openXmlInBotBuilder((await bot.load()).default, bot.title);

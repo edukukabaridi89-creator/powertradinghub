@@ -1,25 +1,33 @@
 // @ts-nocheck
 import React, { useState } from 'react';
+import { BotSetup } from '@/nexus/bot-setup';
+import { openXmlInBotBuilder } from '@/nexus/open-bot';
 import { PREMIUM_BADGE, PREMIUM_NOTICE } from '@/nexus/config';
-import { PremiumBanner } from '@/nexus/premium-banner';
 import { Panel } from '@/nexus/ui';
-import { openPremiumBot, PREMIUM_BOTS } from './bots';
+import { PREMIUM_BOTS } from './bots';
 
 export const PremiumBots = () => {
     const [opening, setOpening] = useState<number | null>(null);
+    const [setup, setSetup] = useState<{ title: string; xml: string } | null>(null);
     const open = async b => {
         setOpening(b.n);
-        await openPremiumBot(b);
+        setSetup({ title: b.title, xml: (await b.load()).default });
         setOpening(null);
+    };
+    const load = async (xml: string) => {
+        const { title } = setup;
+        setSetup(null);
+        await openXmlInBotBuilder(xml, title);
     };
     return (
         <>
+            {setup && <BotSetup title={setup.title} xml={setup.xml} onCancel={() => setSetup(null)} onOpen={load} />}
             <div className='nx-premium-note'><b>{PREMIUM_BADGE}</b><span>{PREMIUM_NOTICE}</span></div>
             <div className='nx-grid nx-grid--bots'>
                 {PREMIUM_BOTS.map(b => (
                     <Panel key={b.n} className='nx-bot nx-bot--premium'>
                         <div className='nx-bot__banner'>
-                            <PremiumBanner art={b.art} seed={b.n} />
+                            <img src={`/bots/premium-${b.n}.webp`} alt='' loading='lazy' width='640' height='400' />
                             <span className='nx-bot__chip nx-bot__chip--gold'>PREMIUM</span>
                         </div>
                         <div className='nx-bot__body'>

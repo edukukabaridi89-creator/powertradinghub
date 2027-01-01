@@ -86,7 +86,7 @@ body {
 /* ---------- Free Bots: robot banner cards ---------- */
 .nx-grid--bots { grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr)); gap: 1.4rem; }
 .nx-bot { padding: 0; overflow: hidden; gap: 0;
-    &__banner { position: relative; aspect-ratio: 16 / 10; background: #0b0f1d; svg { width: 100%; height: 100%; display: block; } }
+    &__banner { position: relative; aspect-ratio: 16 / 10; background: #0b0f1d; img { width: 100%; height: 100%; object-fit: cover; display: block; } }
     &__chip { position: absolute; top: 0.8rem; left: 0.8rem; padding: 0.2rem 0.8rem; border-radius: 2rem; background: rgba(8, 10, 22, 0.78); color: #fff; font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; }
     &__body { padding: 1.2rem 1.4rem 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; h4 { margin: 0; font-size: 1.6rem; } }
     &__open { font-size: 1rem; font-weight: 700; letter-spacing: 0.1em; color: var(--nx-muted); }
@@ -114,24 +114,11 @@ body {
     &__hero { width: min(460px, 86vw); max-height: 30vh; margin: 0 auto 0.6rem; svg { width: 100%; height: auto; max-height: 30vh; } }
 }
 
-/* ---------- robot artwork ---------- */
-.nx-robot { display: block; animation: rbBob 3.2s ease-in-out infinite; }
-.nx-hero { overflow: visible; }
-.rb-pulse { animation: rbPulse 1.8s ease-in-out infinite; } .rb-blink { animation: rbBlink 1.2s steps(2, start) infinite; } .rb-eye { animation: rbEye 2.2s ease-in-out infinite; }
-.rh-hit { transform-box: fill-box; transform-origin: 50% 100%; animation: rhHit 1.6s ease-in-out infinite; }
-.rh-bolt { fill: none; stroke: var(--nx-bolt, #ffd84d); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--nx-bolt, #ffd84d)); opacity: 0; animation: rhBolt 1.6s linear infinite; &--b { animation-delay: 0.12s; } }
-
 @keyframes nxIn { from { opacity: 0; transform: translateY(6px); } }
 @keyframes nxPulse { 50% { opacity: 0.55; } }
 @keyframes nxGlow { to { filter: drop-shadow(0 0 34px var(--nx-glow-b, #b04dff)); } }
 @keyframes nxGlowBtn { 50% { box-shadow: 0 0 22px var(--nx-down); } }
 @keyframes nxSpin { to { transform: rotate(360deg); } }
-@keyframes rbBob { 50% { transform: translateY(-2px); } }
-@keyframes rbPulse { 50% { opacity: 0.35; } }
-@keyframes rbBlink { 50% { opacity: 0.2; } }
-@keyframes rbEye { 0%, 100% { opacity: 1; } 48% { opacity: 0.55; } 52% { opacity: 1; } }
-@keyframes rhHit { 0%, 38% { transform: scaleY(1); } 46% { transform: scaleY(0.45); } 62% { transform: scaleY(0.8); } 100% { transform: scaleY(1); } }
-@keyframes rhBolt { 0%, 36% { opacity: 0; } 40% { opacity: 1; } 46% { opacity: 0.15; } 52% { opacity: 1; } 64%, 100% { opacity: 0; } }
 
 /* the original Dashboard makes room for the open run panel too */
 .nx-run-open .tab__dashboard { max-width: calc(100vw - 39.8rem); overflow: auto; }
@@ -144,14 +131,13 @@ body {
 
 /* respect the "reduce motion" setting: keep the picture, drop the movement */
 @media (prefers-reduced-motion: reduce) {
-    .nx-splash__flash, .rh-hit, .nx-robot, .rb-pulse, .rb-blink, .rb-eye, .nx-ai::before, .nx-splash__text h1 { animation: none; }
-    .rh-bolt { animation: none; opacity: 0.9; }
+    .nx-splash__flash, .nx-ai::before, .nx-splash__text h1 { animation: none; }
 }
 
 /* ---- Page tabs as coloured ovals (colour: THEME.tab / THEME.tabText in nexus/config.ts) ---- */
 .main .dc-tabs--main__tabs .dc-tabs__list--main__tabs { border-bottom: 0 !important; align-items: center; }
 .main .dc-tabs__item--main__tabs.dc-tabs__item {
-    --nx-pill: var(--nx-tab, #12a66a);
+    --nx-pill: var(--nx-tab, #1d5fd1);
     width: auto !important;
     height: 34px !important;
     line-height: 34px;
@@ -193,16 +179,11 @@ body {
 /* ---------- Premium Bots ---------- */
 .nx-premium-note { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; margin: 0 0 1.4rem; padding: 1rem 1.4rem; border-radius: 1rem; background: linear-gradient(135deg, #1c2a63, #6a2f6e); border: 1px solid #f5c54266; color: #fff; font-size: 1.3rem;
     b { color: #1a1030; background: linear-gradient(135deg, #fff3c4, #f5c542); padding: 0.25rem 1rem; border-radius: 2rem; font-size: 1.05rem; letter-spacing: 0.08em; } }
-.nx-bot--premium { border: 1px solid #f5c54255; box-shadow: 0 0 0 1px #12a66a22, 0 8px 24px #12a66a22; transition: transform 0.2s, box-shadow 0.2s;
-    &:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px #f5c54288, 0 12px 30px #12a66a44; } }
+.nx-bot--premium { border: 1px solid #f5c54255; box-shadow: 0 0 0 1px #1d5fd122, 0 8px 24px #1d5fd122; transition: transform 0.2s, box-shadow 0.2s;
+    &:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px #f5c54288, 0 12px 30px #1d5fd144; } }
 .nx-bot__chip--gold { background: linear-gradient(135deg, #fff3c4, #f5c542); color: #1a1030; }
 .nx-bot__open--gold { color: #d96fa8; }
-.nx-bot__btn--gold { background: linear-gradient(135deg, #fff3c4, #f5c542 55%, #12a66a); color: #1a1030 !important; font-weight: 800; }
-.pm-ring { transform-origin: 160px 92px; animation: pmSpin 24s linear infinite; }
-.pm-spin { transform-origin: center; transform-box: fill-box; animation: pmSpin 3s linear infinite; }
-.pm-sweep { animation: pmSweep 4.5s ease-in-out infinite; }
-@keyframes pmSpin { to { transform: rotate(360deg); } }
-@keyframes pmSweep { 0% { transform: translateX(0) skewX(-20deg); } 55%, 100% { transform: translateX(520px) skewX(-20deg); } }
+.nx-bot__btn--gold { background: linear-gradient(135deg, #fff3c4, #f5c542 55%, #1d5fd1); color: #1a1030 !important; font-weight: 800; }
 .nx-bot--premium { display: flex; flex-direction: column; .nx-bot__body { flex: 1; } }
 
 /* ---------- Token login modal ---------- */
@@ -272,10 +253,10 @@ html, body { max-width: 100vw; overflow-x: hidden; }
 .nx-gate__logo { width: 72px; height: 72px; margin: 0 auto; border-radius: 18px; object-fit: contain; }
 .nx-gate__tag { margin: -4px 0 10px; font-size: 14px; opacity: 0.8; }
 .nx-gate__btn { height: 48px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; &:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); } &:disabled { opacity: 0.6; }
-    &--main { border-color: transparent; background: var(--nx-accent, #12a66a); } &--alt { border-color: var(--nx-glow-b, #f5c542); color: var(--nx-glow-b, #f5c542); } }
+    &--main { border-color: transparent; background: var(--nx-accent, #1d5fd1); } &--alt { border-color: var(--nx-glow-b, #f5c542); color: var(--nx-glow-b, #f5c542); } }
 
 .nx-greet { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; padding: 14px 18px; border-radius: 14px; background: linear-gradient(135deg, rgba(100, 149, 237, 0.18), rgba(245, 197, 66, 0.2)); border: 1px solid rgba(100, 149, 237, 0.35); b { display: block; font-size: 1.7rem; word-break: break-all; } span { display: block; font-size: 1.4rem; opacity: 0.85; margin-top: 2px; } }
-.nx-greet__btn { padding: 0.8rem 1.6rem; border: 0; border-radius: 2rem; background: var(--nx-accent, #12a66a); color: #fff; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+.nx-greet__btn { padding: 0.8rem 1.6rem; border: 0; border-radius: 2rem; background: var(--nx-accent, #1d5fd1); color: #fff; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
 
 /* Tips page */
 .nx-tips { max-width: 120rem; margin: 0 auto; h2 { margin: 0 0 4px; font-size: 2.2rem; } }
@@ -298,24 +279,24 @@ html, body { max-width: 100vw; overflow-x: hidden; }
 
 /* One-time hello pop-up */
 .nx-hello__backdrop { position: fixed; inset: 0; z-index: 9996; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.55); }
-.nx-hello { width: min(100%, 420px); padding: 26px 24px 22px; border-radius: 18px; text-align: center; background: linear-gradient(160deg, #07402c, #0f8a55); color: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; word-break: break-word; } p { margin: 0 0 20px; font-size: 15px; color: #fff3c4; } }
+.nx-hello { width: min(100%, 420px); padding: 26px 24px 22px; border-radius: 18px; text-align: center; background: linear-gradient(160deg, #0a1f44, #1d4ed8); color: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; word-break: break-word; } p { margin: 0 0 20px; font-size: 15px; color: #fff3c4; } }
 .nx-hello__row { display: flex; flex-direction: column; gap: 10px; }
-.nx-hello__btn { height: 46px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; &--main { border-color: transparent; background: #12a66a; } }
+.nx-hello__btn { height: 46px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; &--main { border-color: transparent; background: #1d5fd1; } }
 
 /* Header "Sign up" pill in the brand blue */
-.auth-actions button:nth-child(2):not(:disabled) { background: rgba(18, 166, 106, 0.16) !important; color: #12a66a !important; }
+.auth-actions button:nth-child(2):not(:disabled) { background: rgba(29, 95, 209, 0.16) !important; color: #1d5fd1 !important; }
 
 /* Demo limit pop-up */
 .nx-dl__backdrop { position: fixed; inset: 0; z-index: 20600; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.6); }
-.nx-dl { width: min(100%, 400px); padding: 26px 24px 22px; border-radius: 18px; text-align: center; background: linear-gradient(160deg, #07402c, #0f8a55); color: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); h3 { margin: 6px 0 8px; font-size: 20px; } p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: #fff3c4; } }
+.nx-dl { width: min(100%, 400px); padding: 26px 24px 22px; border-radius: 18px; text-align: center; background: linear-gradient(160deg, #0a1f44, #1d4ed8); color: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); h3 { margin: 6px 0 8px; font-size: 20px; } p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: #fff3c4; } }
 .nx-dl__icon { font-size: 34px; }
 .nx-dl__row { display: flex; flex-direction: column; gap: 10px; }
-.nx-dl__btn { height: 46px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; &:disabled { opacity: 0.6; } &--main { border-color: transparent; background: #12a66a; } }
+.nx-dl__btn { height: 46px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; &:disabled { opacity: 0.6; } &--main { border-color: transparent; background: #1d5fd1; } }
 
 /* Floating digit circles for the Bot Builder */
-.nx-mc-btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; &.is-on { color: var(--nx-primary, #12a66a); } }
+.nx-mc-btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; &.is-on { color: var(--nx-primary, #1d5fd1); } }
 .nx-mc { position: fixed; z-index: 5000; max-width: calc(100vw - 16px); border-radius: 14px; overflow: hidden; background: var(--general-main-1, #fff); color: var(--text-general, #0e0e0e); border: 1px solid var(--border-normal, #d6dadb); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); touch-action: none; }
-.nx-mc__bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; cursor: grab; user-select: none; background: linear-gradient(135deg, #07402c, #0f8a55); color: #fff; font-size: 13px; &:active { cursor: grabbing; } }
+.nx-mc__bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; cursor: grab; user-select: none; background: linear-gradient(135deg, #0a1f44, #1d4ed8); color: #fff; font-size: 13px; &:active { cursor: grabbing; } }
 .nx-mc__x { width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
 .nx-mc__body { padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: min(70vh, 420px); overflow: auto; touch-action: auto; .nx-input { width: 100%; } .nx-legend { display: none; } }
 
@@ -328,4 +309,21 @@ html, body { max-width: 100vw; overflow-x: hidden; }
     > div { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.4rem, 1fr)); gap: .6rem; }
     span { display: flex; flex-direction: column; align-items: center; padding: .7rem .4rem; border-radius: 8px; border: 1px solid var(--nx-border); font-size: 1.4rem; font-weight: 700;
         i { font-style: normal; font-size: 1rem; font-weight: 600; opacity: .7; } em { font-style: normal; font-size: 1rem; &.up { color: #1fb77a; } &.dn { color: #e5484d; } }
-        &.is-best { border-color: #12a66a; box-shadow: 0 0 0 2px rgba(18,166,106,.35); } } }
+        &.is-best { border-color: #1d5fd1; box-shadow: 0 0 0 2px rgba(29,95,209,.35); } } }
+
+/* ================= Power Trading Hub theme ================= */
+.nx-ticker { overflow: hidden; white-space: nowrap; height: 26px; line-height: 26px; background: #c8161d; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; flex: none;
+    > div { display: inline-flex; animation: nxTicker 40s linear infinite; } span { padding-right: 80px; } }
+@keyframes nxTicker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .nx-ticker > div { animation: none; } }
+body { --tab-content-height: calc(100vh - 16.6rem - 26px); --tab-content-height-mobile: calc(100vh - 12.6rem - 26px); }
+body.theme--light .app-header, body.theme--light header.app-header { background: #ecfdf6; }
+.main .dc-tabs__list--main__tabs { background: #081a33 !important; }
+.main .dc-tabs__item--main__tabs.dc-tabs__item {
+    height: 40px !important; line-height: 40px; margin: 0; border-radius: 0 !important; border: 0 !important; transform: none !important;
+    background: transparent !important; color: #fff !important;
+    svg, svg path { fill: #38bdf8; }
+    &:not(.dc-tabs__active):hover { background: rgba(56, 189, 248, 0.14) !important; }
+    &.dc-tabs__active { background: #12397d !important; box-shadow: none; }
+}
+@media (max-width: 380px) { .nx-header-cluster .auth-actions button { margin-inline-end: 0.1rem !important; padding: 0 0.2rem !important; } .nx-header-cluster .nx-speed--compact { max-width: 4.6rem; } .app-header--mobile .deriv-wrapper__right { padding-inline-end: 0; } }

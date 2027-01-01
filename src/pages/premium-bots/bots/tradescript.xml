@@ -1,9 +1,8 @@
 <xml xmlns="https://developers.google.com/blockly/xml" is_dbot="true" collection="false">
   <variables>
     <variable id="ts_stake">Stake</variable>
-    <variable id="ts_initialStake">initialStake</variable>
     <variable id="ts_martingale">Martingale</variable>
-  </variables>
+  <variable type="" id="ptv_Take_Profit" islocal="false" iscloud="false">Take Profit</variable><variable type="" id="ptv_Stop_Loss" islocal="false" iscloud="false">Stop Loss</variable><variable type="" id="ptv_Next_Stake" islocal="false" iscloud="false">Next Stake</variable><variable type="" id="ptv_Total" islocal="false" iscloud="false">Total</variable></variables>
   <block type="trade_definition" id="ts_trade_def" deletable="false" x="0" y="60">
     <field name="PARAM_LABEL">NONE</field>
     <statement name="TRADE_OPTIONS">
@@ -40,38 +39,10 @@
       </block>
     </statement>
     <statement name="INITIALIZATION">
-      <block type="variables_set" id="ts_set_stake">
-        <field name="VAR" id="ts_stake">Stake</field>
-        <value name="VALUE">
-          <block type="math_number" id="ts_stake_val">
-            <field name="NUM">1</field>
-          </block>
-        </value>
-        <next>
-          <block type="variables_set" id="ts_set_initial">
-            <field name="VAR" id="ts_initialStake">initialStake</field>
-            <value name="VALUE">
-              <block type="math_number" id="ts_initial_val">
-                <field name="NUM">1</field>
-              </block>
-            </value>
-            <next>
-              <block type="variables_set" id="ts_set_martingale">
-                <field name="VAR" id="ts_martingale">Martingale</field>
-                <value name="VALUE">
-                  <block type="math_number" id="ts_martingale_val">
-                    <field name="NUM">2</field>
-                  </block>
-                </value>
-              </block>
-            </next>
-          </block>
-        </next>
-      </block>
-    </statement>
+      <block type="variables_set"><field name="VAR" id="ts_stake" variabletype="">Stake</field><value name="VALUE"><block type="math_number"><field name="NUM">1</field></block></value><next><block type="variables_set"><field name="VAR" id="ts_martingale" variabletype="">Martingale</field><value name="VALUE"><block type="math_number"><field name="NUM">2</field></block></value><next><block type="variables_set"><field name="VAR" id="ptv_Take_Profit" variabletype="">Take Profit</field><value name="VALUE"><block type="math_number"><field name="NUM">10</field></block></value><next><block type="variables_set"><field name="VAR" id="ptv_Stop_Loss" variabletype="">Stop Loss</field><value name="VALUE"><block type="math_number"><field name="NUM">30</field></block></value><next><block type="variables_set"><field name="VAR" id="ptv_Next_Stake" variabletype="">Next Stake</field><value name="VALUE"><block type="variables_get"><field name="VAR" id="ts_stake" variabletype="">Stake</field></block></value><next><block type="variables_set"><field name="VAR" id="ptv_Total" variabletype="">Total</field><value name="VALUE"><block type="math_number"><field name="NUM">0</field></block></value></block></next></block></next></block></next></block></next></block></next></block></statement>
     <statement name="SUBMARKET">
       <block type="trade_definition_tradeoptions" id="ts_tradeoptions">
-        <mutation xmlns="http://www.w3.org/1999/xhtml" has_first_barrier="false" has_second_barrier="false" has_prediction="true"></mutation>
+        <mutation has_first_barrier="false" has_second_barrier="false" has_prediction="true" />
         <field name="DURATIONTYPE_LIST">t</field>
         <field name="CURRENCY_LIST">USD</field>
         <value name="DURATION">
@@ -87,7 +58,7 @@
             <field name="NUM">1</field>
           </shadow>
           <block type="variables_get" id="ts_amt_var">
-            <field name="VAR" id="ts_stake">Stake</field>
+            <field name="VAR" id="ptv_Next_Stake">Next Stake</field>
           </block>
         </value>
         <value name="PREDICTION">
@@ -114,53 +85,6 @@
   </block>
   <block type="after_purchase" id="ts_after_purchase" x="720" y="60">
     <statement name="AFTERPURCHASE_STACK">
-      <block type="controls_if" id="ts_win_check">
-        <mutation xmlns="http://www.w3.org/1999/xhtml" else="1"></mutation>
-        <value name="IF0">
-          <block type="contract_check_result" id="ts_check_win">
-            <field name="CHECK_RESULT">win</field>
-          </block>
-        </value>
-        <statement name="DO0">
-          <block type="variables_set" id="ts_win_reset_stake">
-            <field name="VAR" id="ts_stake">Stake</field>
-            <value name="VALUE">
-              <block type="variables_get" id="ts_win_initial_get">
-                <field name="VAR" id="ts_initialStake">initialStake</field>
-              </block>
-            </value>
-          </block>
-        </statement>
-        <statement name="ELSE">
-          <block type="variables_set" id="ts_loss_double_stake">
-            <field name="VAR" id="ts_stake">Stake</field>
-            <value name="VALUE">
-              <block type="math_arithmetic" id="ts_loss_multiply">
-                <field name="OP">MULTIPLY</field>
-                <value name="A">
-                  <shadow type="math_number" id="ts_mult_a_shadow">
-                    <field name="NUM">1</field>
-                  </shadow>
-                  <block type="variables_get" id="ts_mult_stake_get">
-                    <field name="VAR" id="ts_stake">Stake</field>
-                  </block>
-                </value>
-                <value name="B">
-                  <shadow type="math_number" id="ts_mult_b_shadow">
-                    <field name="NUM">2</field>
-                  </shadow>
-                  <block type="variables_get" id="ts_mult_martingale_get">
-                    <field name="VAR" id="ts_martingale">Martingale</field>
-                  </block>
-                </value>
-              </block>
-            </value>
-          </block>
-        </statement>
-        <next>
-          <block type="trade_again" id="ts_trade_again"></block>
-        </next>
-      </block>
-    </statement>
+      <block type="math_change"><field name="VAR" id="ptv_Total" variabletype="">Total</field><value name="DELTA"><block type="read_details"><field name="DETAIL_INDEX">4</field></block></value><next><block type="controls_if"><mutation else="1" /><value name="IF0"><block type="contract_check_result"><field name="CHECK_RESULT">win</field></block></value><statement name="DO0"><block type="variables_set"><field name="VAR" id="ptv_Next_Stake" variabletype="">Next Stake</field><value name="VALUE"><block type="variables_get"><field name="VAR" id="ts_stake" variabletype="">Stake</field></block></value></block></statement><statement name="ELSE"><block type="variables_set"><field name="VAR" id="ptv_Next_Stake" variabletype="">Next Stake</field><value name="VALUE"><block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A"><block type="variables_get"><field name="VAR" id="ptv_Next_Stake" variabletype="">Next Stake</field></block></value><value name="B"><block type="variables_get"><field name="VAR" id="ts_martingale" variabletype="">Martingale</field></block></value></block></value></block></statement><next><block type="controls_if"><mutation else="1" /><value name="IF0"><block type="logic_compare"><field name="OP">GTE</field><value name="A"><block type="variables_get"><field name="VAR" id="ptv_Total" variabletype="">Total</field></block></value><value name="B"><block type="variables_get"><field name="VAR" id="ptv_Take_Profit" variabletype="">Take Profit</field></block></value></block></value><statement name="DO0"><block type="notify"><field name="NOTIFICATION_TYPE">success</field><field name="NOTIFICATION_SOUND">silent</field><value name="MESSAGE"><shadow type="text"><field name="TEXT">Take profit reached. Bot stopped.</field></shadow></value></block></statement><statement name="ELSE"><block type="controls_if"><mutation else="1" /><value name="IF0"><block type="logic_compare"><field name="OP">LTE</field><value name="A"><block type="variables_get"><field name="VAR" id="ptv_Total" variabletype="">Total</field></block></value><value name="B"><block type="math_arithmetic"><field name="OP">MINUS</field><value name="A"><block type="math_number"><field name="NUM">0</field></block></value><value name="B"><block type="variables_get"><field name="VAR" id="ptv_Stop_Loss" variabletype="">Stop Loss</field></block></value></block></value></block></value><statement name="DO0"><block type="notify"><field name="NOTIFICATION_TYPE">warn</field><field name="NOTIFICATION_SOUND">silent</field><value name="MESSAGE"><shadow type="text"><field name="TEXT">Stop loss reached. Bot stopped.</field></shadow></value></block></statement><statement name="ELSE"><block type="trade_again" /></statement></block></statement></block></next></block></next></block></statement>
   </block>
 </xml>

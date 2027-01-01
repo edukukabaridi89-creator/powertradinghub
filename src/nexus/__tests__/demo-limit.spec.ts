@@ -32,7 +32,7 @@ describe('demo limit', () => {
 
     it('never blocks the owner demo account even when switched on', () => {
         const { buy, dl } = load('6');
-        localStorage.setItem('active_loginid', 'DOT93080648');
+        localStorage.setItem('active_loginid', 'DOT92336167');
         for (let i = 0; i < 15; i++) buy();
         expect(dl.demoBlocked()).toBe(false);
     });

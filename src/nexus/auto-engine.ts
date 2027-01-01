@@ -3,6 +3,7 @@ import { observable, runInAction } from 'mobx';
 import { SYMBOLS } from './config';
 import { dispatch } from './dispatcher';
 import { SpeedGate } from './gate';
+import { limitHit, showLimit } from './limit-popup';
 import { edgeOf as edgeFor, entryDigit, winFn, type Suggestion, type TradeKind } from './signals';
 import { nexus } from './store';
 import { hub } from './ticks-hub';
@@ -25,6 +26,8 @@ export const auto = observable({
     stake: 1,
     ai: true, // true: AI waits for the entry digit and trades; false: user trades manually on the signal
     mg: { on: false, mult: 2, max: 5 }, // martingale on loss
+    takeProfit: 5,
+    stopLoss: 20,
     ttl: 120, // scan validity (seconds)
     rescan: false, // re-scan automatically when a scan/strategy expires
     scan: null as Scan | null,
@@ -95,10 +98,16 @@ const place = async (symbol: string) => {
         if (r.won) (auto.wins++, (auto.losses = 0));
         else (auto.lost++, (auto.losses = auto.mg.on && auto.losses >= auto.mg.max ? 0 : auto.losses + 1)); // cycle back after max steps
         auto.last = `${r.won ? 'Won' : 'Lost'} ${Math.abs(r.profit ?? 0).toFixed(2)}`;
+        const hit = limitHit(auto.pnl, auto);
+        if (hit) {
+            nexus.autoOn = false;
+            showLimit({ ...hit, bot: 'Auto Trader', currency: nexus.root?.client?.currency || 'USD' });
+        }
     });
 };
 
 export const startAi = () => {
+    if (limitHit(auto.pnl, auto)) runInAction(() => (auto.pnl = 0)); // a new session after a limit was hit
     if (!auto.scan || auto.scan.expired) return nexus.log('Scan the markets first — new scan needed.');
     nexus.autoOn = true;
 };

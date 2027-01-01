@@ -1,33 +1,38 @@
 // @ts-nocheck
 import React, { useState } from 'react';
-import { HubBanner } from '@/nexus/hub-banner';
+import { BotSetup } from '@/nexus/bot-setup';
+import { openXmlInBotBuilder } from '@/nexus/open-bot';
 import { Panel } from '@/nexus/ui';
 import { FREE_BOTS, openBot } from './bots';
 
-const KIND = { Over: 'over', Under: 'under', Even: 'even', Odd: 'odd', Rise: 'rise', Fall: 'fall' };
-
 export const FreeBots = () => {
     const [opening, setOpening] = useState<number | null>(null);
+    const [setup, setSetup] = useState<{ title: string; xml: string } | null>(null);
     const open = async b => {
         setOpening(b.n);
-        await openBot(b);
+        setSetup({ title: b.title, xml: (await b.load()).default });
         setOpening(null);
+    };
+    const load = async (xml: string) => {
+        const { title } = setup;
+        setSetup(null);
+        await openXmlInBotBuilder(xml, title);
     };
     return (
         <>
+            {setup && <BotSetup title={setup.title} xml={setup.xml} onCancel={() => setSetup(null)} onOpen={load} />}
             <div className='nx-grid nx-grid--bots'>
                 {FREE_BOTS.map(b => (
                     <Panel key={b.n} className='nx-bot'>
                         <div className='nx-bot__banner'>
-                            <HubBanner seed={b.n * 7 + 3} accent={b.tier.c1} kind={KIND[b.types[0]] ?? 'over'} />
-                            <span className='nx-bot__chip'>#{String(b.n).padStart(2, '0')} · OVER / UNDER</span>
+                            <img src={`/bots/${b.img}.webp`} alt='' loading='lazy' width='640' height='400' />
+                            <span className='nx-bot__chip'>#{String(b.n).padStart(2, '0')} · {b.types.join(' / ').toUpperCase()}</span>
                         </div>
                         <div className='nx-bot__body'>
                             <span className='nx-bot__open'>OPEN ACCESS</span>
                             <h4>{b.title}</h4>
                             <p className='nx-muted nx-bot__about'>{b.about}</p>
                             <div className='nx-tags'>
-                                <span className='nx-tag'>Over/Under</span>
                                 {b.types.map(t => <span key={t} className='nx-tag nx-tag--alt'>{t}</span>)}
                             </div>
                             <span className='nx-tier' style={{ color: b.tier.c1 }}>{b.tier.name} · power {b.power}</span>

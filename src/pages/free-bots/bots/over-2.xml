@@ -11,7 +11,7 @@
     <variable type="" id="}PYb?[K00*b[IHmPgA7k">Martingale Factor</variable>
     <variable type="" id="X#UMfnUF|OeyRcxIN~Y4">Martingale Level</variable>
     <variable type="" id="-sYH8a;P)v}g?!iatjL,">Do Martingale After</variable>
-    <variable type="" id="b91OC[d5[Y+K(CLo}%}2">Martingale</variable>
+    <variable type="" id="b91OC[d5[Y+K(CLo}%}2">Use Martingale</variable>
     <variable type="" id="ks*6ha^YEG2InA]V2M,]">fld2:LowestStat</variable>
     <variable type="" id="P72p/ycENu8|K=7^`$eW">fld2:HighestStat</variable>
     <variable type="" id="lc6R$g[W2$8%ly5;.gXN">fld2:TotalStats</variable>
@@ -53,7 +53,7 @@
     <variable type="" id="Ivz:g^ReA/cw9Uq%26+_">fld2:n</variable>
     <variable type="" id="Wf.[tF[Ip,g9l/6mo*5`">fld2:even%</variable>
     <variable type="" id=";/OW@f]VPbF(jm2By6^]">fld2:odd%</variable>
-  </variables>
+  <variable type="" id="ptv_Take_Profit" islocal="false" iscloud="false">Take Profit</variable><variable type="" id="ptv_Martingale" islocal="false" iscloud="false">Martingale</variable></variables>
   <block type="trade" id="trade" x="0" y="0">
     <field name="MARKET_LIST">synthetic_index</field>
     <field name="SUBMARKET_LIST">random_index</field>
@@ -65,28 +65,18 @@
     <field name="TIME_MACHINE_ENABLED">FALSE</field>
     <field name="RESTARTONERROR">FALSE</field>
     <statement name="INITIALIZATION">
-      <block type="variables_set" id="79Tw`(X[(JaWBDz-5F@v" collapsed="true">
-        <field name="VAR" id="b91OC[d5[Y+K(CLo}%}2" variabletype="">Martingale</field>
+      <block type="variables_set"><field name="VAR" id="RMbK)by1LEnp^9@HKC(*" variabletype="">Stake</field><value name="VALUE"><block type="math_number"><field name="NUM">0.5</field></block></value><next><block type="variables_set"><field name="VAR" id="ptv_Martingale" variabletype="">Martingale</field><value name="VALUE"><block type="math_number"><field name="NUM">3.5</field></block></value><next><block type="variables_set"><field name="VAR" id="ptv_Take_Profit" variabletype="">Take Profit</field><value name="VALUE"><block type="math_number"><field name="NUM">2</field></block></value><next><block type="variables_set"><field name="VAR" id="#zfdvs@F;$O(rYcB/,RJ" variabletype="">Stop Loss</field><value name="VALUE"><block type="math_number"><field name="NUM">30</field></block></value><next><block type="variables_set" id="79Tw`(X[(JaWBDz-5F@v" collapsed="true">
+        <field name="VAR" id="b91OC[d5[Y+K(CLo}%}2" variabletype="">Use Martingale</field>
         <value name="VALUE">
-          <block type="text_prompt_ext" id=",(:9?9krce1B.F@R+`Cw">
-            <mutation type="TEXT"></mutation>
-            <field name="TYPE">TEXT</field>
-            <value name="TEXT">
-              <shadow type="text" id="9kDO~UJ7X$#=K[]cvu.z">
-                <field name="TEXT">Do you want to use Martingale? Y=Yes; N=No</field>
-              </shadow>
-            </value>
-          </block>
-        </value>
-        <next>
-          <block type="controls_if" id="~gixd+h0cr[=1)aCSbOU" collapsed="true">
-            <mutation else="1"></mutation>
+          <block type="text"><field name="TEXT">Y</field></block></value>
+        <next><block type="controls_if" id="~gixd+h0cr[=1)aCSbOU" collapsed="true">
+            <mutation else="1" />
             <value name="IF0">
               <block type="logic_compare" id="/QcJ`ryjE-WK]-)e]5q~">
                 <field name="OP">EQ</field>
                 <value name="A">
                   <block type="variables_get" id="4M=RtWNJOp:@C*(+PW+X">
-                    <field name="VAR" id="b91OC[d5[Y+K(CLo}%}2" variabletype="">Martingale</field>
+                    <field name="VAR" id="b91OC[d5[Y+K(CLo}%}2" variabletype="">Use Martingale</field>
                   </block>
                 </value>
                 <value name="B">
@@ -100,16 +90,7 @@
               <block type="variables_set" id="Sz,bSGcHzW3+[?Gx%|Pa">
                 <field name="VAR" id="tftx9xr(!^U9G7-gM8eE" variabletype="">Money Management</field>
                 <value name="VALUE">
-                  <block type="text_prompt_ext" id="BI,:1BcApQW,eha[2_KD">
-                    <mutation type="NUMBER"></mutation>
-                    <field name="TYPE">NUMBER</field>
-                    <value name="TEXT">
-                      <shadow type="text" id="g{16ASpmfI8+z8~FK*H8">
-                        <field name="TEXT">Select type of Martingale: 1=Normal (Martingale x 5); 2=Martingale÷2; 3=Martingale÷3; 4=Martingale÷4</field>
-                      </shadow>
-                    </value>
-                  </block>
-                </value>
+                  <block type="math_number"><field name="NUM">1</field></block></value>
               </block>
             </statement>
             <statement name="ELSE">
@@ -122,50 +103,27 @@
                 </value>
               </block>
             </statement>
-            <next>
-              <block type="variables_set" id="nacmhX/#6gF,9[Im3dQ0">
+            <next><block type="variables_set" id="nacmhX/#6gF,9[Im3dQ0">
                 <field name="VAR" id="mdP0bjnEnFA}Dh0bGzO(" variabletype="">Nono</field>
                 <value name="VALUE">
-                  <block type="text_prompt_ext" id="_UlGDI4sWJ%@4Y4~GtAB">
-                    <mutation type="TEXT"></mutation>
-                    <field name="TYPE">TEXT</field>
-                    <value name="TEXT">
-                      <shadow type="text" id="P.39Im6L8D,,z{DeFrq3">
-                        <field name="TEXT">Number of repetitions of last digits 0-1-2 (2, 3, 4 times, etc.).</field>
-                      </shadow>
-                    </value>
-                  </block>
-                </value>
-                <next>
-                  <block type="procedures_callnoreturn" id="w3dFwvzfIuoR1Qp.yf9X">
+                  <block type="math_number"><field name="NUM">3</field></block></value>
+                <next><block type="procedures_callnoreturn" id="w3dFwvzfIuoR1Qp.yf9X">
                     <mutation name="Daily Profit's System">
-                      <arg name="Target Profit"></arg>
-                      <arg name="Stop Loss"></arg>
-                      <arg name="First Stake"></arg>
-                      <arg name="Martingale Factor"></arg>
-                      <arg name="Martingale Level"></arg>
-                      <arg name="Do Martingale After"></arg>
+                      <arg name="Target Profit" />
+                      <arg name="Stop Loss" />
+                      <arg name="First Stake" />
+                      <arg name="Martingale Factor" />
+                      <arg name="Martingale Level" />
+                      <arg name="Do Martingale After" />
                     </mutation>
                     <value name="ARG0">
-                      <block type="math_number" id="uKGdokf9mH*)_rAg--5~">
-                        <field name="NUM">2</field>
-                      </block>
-                    </value>
+                      <block type="variables_get"><field name="VAR" id="ptv_Take_Profit" variabletype="">Take Profit</field></block></value>
                     <value name="ARG1">
-                      <block type="math_number" id="(Sw17x@N}:l1=f#ymBwf">
-                        <field name="NUM">150</field>
-                      </block>
-                    </value>
+                      <block type="variables_get"><field name="VAR" id="#zfdvs@F;$O(rYcB/,RJ" variabletype="">Stop Loss</field></block></value>
                     <value name="ARG2">
-                      <block type="math_number" id="5jisv/KYYcbagcJ`l,aL">
-                        <field name="NUM">0.5</field>
-                      </block>
-                    </value>
+                      <block type="variables_get"><field name="VAR" id="RMbK)by1LEnp^9@HKC(*" variabletype="">Stake</field></block></value>
                     <value name="ARG3">
-                      <block type="math_number" id="v,)yEj;c3id4y|Ts^:;v">
-                        <field name="NUM">3.5</field>
-                      </block>
-                    </value>
+                      <block type="variables_get"><field name="VAR" id="ptv_Martingale" variabletype="">Martingale</field></block></value>
                     <value name="ARG4">
                       <block type="math_number" id="t+(lS*;-D.Lrg7R4x/q_">
                         <field name="NUM">5</field>
@@ -176,8 +134,7 @@
                         <field name="NUM">1</field>
                       </block>
                     </value>
-                    <next>
-                      <block type="variables_set" id="M=7unhz0{MvtH@%K`:XK">
+                    <next><block type="variables_set" id="M=7unhz0{MvtH@%K`:XK">
                         <field name="VAR" id="sQrq#/H/u#$lH)xl~BS%" variabletype="">Split Martingale?</field>
                         <value name="VALUE">
                           <block type="variables_get" id="mg3Dtl4OQZ~SB*s@lHaT">
@@ -185,15 +142,11 @@
                           </block>
                         </value>
                       </block>
-                    </next>
-                  </block>
-                </next>
-              </block>
-            </next>
-          </block>
-        </next>
-      </block>
-    </statement>
+                    </next></block>
+                </next></block>
+            </next></block>
+        </next></block>
+    </next></block></next></block></next></block></next></block></statement>
     <statement name="SUBMARKET">
       <block type="tradeOptions" id=")%oJFf}Da;40Jfl6@F)Y">
         <field name="DURATIONTYPE_LIST">t</field>
@@ -249,8 +202,8 @@
         <value name="IF0">
           <block type="procedures_callreturn" id="v5ic?A@3={V::o!(bM5u">
             <mutation name="Daily Profit's Trade Again">
-              <arg name="[Win Result]"></arg>
-              <arg name="Detail Profit"></arg>
+              <arg name="[Win Result]" />
+              <arg name="Detail Profit" />
             </mutation>
             <value name="ARG0">
               <block type="contract_check_result" id="LZMg3hi[/jY%ts8q(Skt">
@@ -265,7 +218,7 @@
           </block>
         </value>
         <statement name="DO0">
-          <block type="trade_again" id="d?@^ddko*N?apTaN).x1"></block>
+          <block type="trade_again" id="d?@^ddko*N?apTaN).x1" />
         </statement>
       </block>
     </statement>
@@ -274,11 +227,11 @@
     <statement name="TICKANALYSIS_STACK">
       <block type="procedures_callnoreturn" id="T@kxi%[L8t?zm|z-!^Oe">
         <mutation name="(5) FRUITFELLA's LD Analyzer ver.2.0">
-          <arg name="[fld2] Last Digit List"></arg>
-          <arg name="[fld2] How many ticks?"></arg>
+          <arg name="[fld2] Last Digit List" />
+          <arg name="[fld2] How many ticks?" />
         </mutation>
         <value name="ARG0">
-          <block type="lastDigitList" id="NFsJYtU{!yADL|3y0[j["></block>
+          <block type="lastDigitList" id="NFsJYtU{!yADL|3y0[j[" />
         </value>
         <value name="ARG1">
           <block type="variables_get" id="pA[]r]I];-zgu+q*bsp5">
@@ -287,7 +240,7 @@
         </value>
         <next>
           <block type="controls_if" id="O?)`^kRsx3Cv/$IiYNPd">
-            <mutation else="1"></mutation>
+            <mutation else="1" />
             <value name="IF0">
               <block type="logic_compare" id="cWl)3E/|U=M?FB9Ylixa">
                 <field name="OP">EQ</field>
@@ -306,7 +259,7 @@
                           </shadow>
                           <block type="procedures_callreturn" id="kDbCj9@t_qT|hc)Q3i=$">
                             <mutation name="Last Digit Stats (%)">
-                              <arg name="[fld2] Number (0-9)"></arg>
+                              <arg name="[fld2] Number (0-9)" />
                             </mutation>
                             <value name="ARG0">
                               <block type="math_number" id="52A)sJFIs6UUl~lX[oc*">
@@ -321,7 +274,7 @@
                           </shadow>
                           <block type="procedures_callreturn" id="|aS2BoZF6jlDamR-A$ZX">
                             <mutation name="Last Digit Stats (%)">
-                              <arg name="[fld2] Number (0-9)"></arg>
+                              <arg name="[fld2] Number (0-9)" />
                             </mutation>
                             <value name="ARG0">
                               <block type="math_number" id="AP$%AH,ubh2%V(+GA9Jo">
@@ -338,7 +291,7 @@
                       </shadow>
                       <block type="procedures_callreturn" id="-krP:7*wn*==%G6Ry{~m">
                         <mutation name="Last Digit Stats (%)">
-                          <arg name="[fld2] Number (0-9)"></arg>
+                          <arg name="[fld2] Number (0-9)" />
                         </mutation>
                         <value name="ARG0">
                           <block type="math_number" id="wxEeb]17uhuVu1D]vRa(">
@@ -401,7 +354,7 @@
   </block>
   <block type="procedures_defreturn" id="ffVRAKz]~u[?+3%cX7[6" collapsed="true" x="0" y="1555">
     <mutation>
-      <arg name="[fld2] Number (0-9)" varid="$E+aLk5_IMDI|SN5X=Xg"></arg>
+      <arg name="[fld2] Number (0-9)" varid="$E+aLk5_IMDI|SN5X=Xg" />
     </mutation>
     <field name="NAME">Last Digit Stats (%)</field>
     <comment pinned="false" h="80" w="160">Last Digits Analyzer ver.2.0 by Fruitfella</comment>
@@ -410,7 +363,7 @@
         <field name="VAR" id="lc6R$g[W2$8%ly5;.gXN" variabletype="">fld2:TotalStats</field>
         <value name="VALUE">
           <block type="math_on_list" id="OtXJ*~(np#*$~9UHa*c;">
-            <mutation op="SUM"></mutation>
+            <mutation op="SUM" />
             <field name="OP">SUM</field>
             <value name="LIST">
               <block type="variables_get" id="_b63M)7[.9KB4V:479|i">
@@ -438,7 +391,7 @@
             </value>
             <next>
               <block type="controls_if" id=".HK{m610t+~O`K+GD/9u">
-                <mutation else="1"></mutation>
+                <mutation else="1" />
                 <value name="IF0">
                   <block type="logic_operation" id="#K^h;cU{V5AS{qzHE!Er">
                     <field name="OP">AND</field>
@@ -479,7 +432,7 @@
                     <field name="VAR" id="((5^N9KvRj6]Q+)P;Y=J" variabletype="">fld2:NumberValue</field>
                     <value name="VALUE">
                       <block type="lists_getIndex" id="n5YQSH{@M!_WR6so4#%o">
-                        <mutation statement="false" at="true"></mutation>
+                        <mutation statement="false" at="true" />
                         <field name="MODE">GET</field>
                         <field name="WHERE">FROM_START</field>
                         <value name="VALUE">
@@ -615,7 +568,7 @@
                         <field name="VAR" id="((5^N9KvRj6]Q+)P;Y=J" variabletype="">fld2:NumberValue</field>
                         <value name="VALUE">
                           <block type="lists_getIndex" id="R01gj`hL@_j|C_,4D}x$">
-                            <mutation statement="false" at="true"></mutation>
+                            <mutation statement="false" at="true" />
                             <field name="MODE">GET</field>
                             <field name="WHERE">FROM_START</field>
                             <value name="VALUE">
@@ -711,7 +664,7 @@
                                 </value>
                                 <next>
                                   <block type="lists_setIndex" id="$}g,QvfRgrcodcPf=uxS">
-                                    <mutation at="true"></mutation>
+                                    <mutation at="true" />
                                     <field name="MODE">SET</field>
                                     <field name="WHERE">FROM_START</field>
                                     <value name="LIST">
@@ -797,8 +750,8 @@
   </block>
   <block type="procedures_defnoreturn" id="wG]Unvv@26{cBz*JD!/E" collapsed="true" x="0" y="1608">
     <mutation>
-      <arg name="[fld2] Last Digit List" varid="Nidp)x[qn0jc-[qRTuMa"></arg>
-      <arg name="[fld2] How many ticks?" varid="[|Z2h.c-.}:7{0D@@jeI"></arg>
+      <arg name="[fld2] Last Digit List" varid="Nidp)x[qn0jc-[qRTuMa" />
+      <arg name="[fld2] How many ticks?" varid="[|Z2h.c-.}:7{0D@@jeI" />
     </mutation>
     <field name="NAME">(5) FRUITFELLA's LD Analyzer ver.2.0</field>
     <comment pinned="false" h="80" w="160">Last Digits Analyzer ver.2.0 by Fruitfella</comment>
@@ -807,7 +760,7 @@
         <field name="VAR" id="K@=AkSHT}uPjpiQ,FL`/" variabletype="">fld2:LastDigitList</field>
         <value name="VALUE">
           <block type="lists_create_with" id="#A(Wp/M(a8#(.-^p?HR+">
-            <mutation items="0"></mutation>
+            <mutation items="0" />
           </block>
         </value>
         <next>
@@ -861,7 +814,7 @@
                         <field name="VAR" id="2bt8}/A:@T?N5@q4?(TL" variabletype="">fld2:NumberElement</field>
                         <value name="VALUE">
                           <block type="lists_getIndex" id="{Sgr#!=.#.NF+tPH:)Ng">
-                            <mutation statement="false" at="true"></mutation>
+                            <mutation statement="false" at="true" />
                             <field name="MODE">GET</field>
                             <field name="WHERE">FROM_END</field>
                             <value name="VALUE">
@@ -910,7 +863,7 @@
                                 <field name="VAR" id="0_*vCw@]Na(*(;f4k96!" variabletype="">fld2:NumberStat</field>
                                 <value name="VALUE">
                                   <block type="lists_getIndex" id="#)]@Zl3meq?}xsE]e(KU">
-                                    <mutation statement="false" at="true"></mutation>
+                                    <mutation statement="false" at="true" />
                                     <field name="MODE">GET</field>
                                     <field name="WHERE">FROM_START</field>
                                     <value name="VALUE">
@@ -935,7 +888,7 @@
                                     </value>
                                     <next>
                                       <block type="lists_setIndex" id="SQxZJnzq$5RVo5s,D0?#">
-                                        <mutation at="true"></mutation>
+                                        <mutation at="true" />
                                         <field name="MODE">SET</field>
                                         <field name="WHERE">FROM_START</field>
                                         <value name="LIST">
@@ -968,7 +921,7 @@
                         <field name="VAR" id="r5)|#*zJW6u!.^70,(s=" variabletype="">fld2:MaxStats</field>
                         <value name="VALUE">
                           <block type="lists_getIndex" id="qXYwfxCyt`Sc^ami1g`+">
-                            <mutation statement="false" at="true"></mutation>
+                            <mutation statement="false" at="true" />
                             <field name="MODE">GET</field>
                             <field name="WHERE">FROM_START</field>
                             <value name="VALUE">
@@ -988,7 +941,7 @@
                             <field name="VAR" id="Vcx^f=[U;xd1q)=KAS!9" variabletype="">fld2:MinStats</field>
                             <value name="VALUE">
                               <block type="lists_getIndex" id="P^7iehSR(r]2$U^w~miZ">
-                                <mutation statement="false" at="true"></mutation>
+                                <mutation statement="false" at="true" />
                                 <field name="MODE">GET</field>
                                 <field name="WHERE">FROM_START</field>
                                 <value name="VALUE">
@@ -1042,7 +995,7 @@
                                             <field name="VAR" id="RA{_^KUo*o5`;XHaB~*9" variabletype="">fld2:DigitStat</field>
                                             <value name="VALUE">
                                               <block type="lists_getIndex" id="H40~9QI436=?`*Qu[@+2">
-                                                <mutation statement="false" at="true"></mutation>
+                                                <mutation statement="false" at="true" />
                                                 <field name="MODE">GET</field>
                                                 <field name="WHERE">FROM_START</field>
                                                 <value name="VALUE">
@@ -1199,17 +1152,17 @@
                                                     </value>
                                                     <statement name="DO">
                                                       <block type="controls_if" id="BUi{=YC39%}.J{[xBr9e">
-                                                        <mutation else="1"></mutation>
+                                                        <mutation else="1" />
                                                         <value name="IF0">
                                                           <block type="math_number_property" id="Hg$VF9IrUsx]Awn+,{|9">
-                                                            <mutation divisor_input="false"></mutation>
+                                                            <mutation divisor_input="false" />
                                                             <field name="PROPERTY">EVEN</field>
                                                             <value name="NUMBER_TO_CHECK">
                                                               <shadow type="math_number" id="_Q_u9$~f^VN)biGPgq0.">
                                                                 <field name="NUM">0</field>
                                                               </shadow>
                                                               <block type="lists_getIndex" id="TAr;T})%4x]kGtOo{WPV">
-                                                                <mutation statement="false" at="true"></mutation>
+                                                                <mutation statement="false" at="true" />
                                                                 <field name="MODE">GET</field>
                                                                 <field name="WHERE">FROM_END</field>
                                                                 <value name="VALUE">
@@ -1441,8 +1394,8 @@
   </block>
   <block type="procedures_defreturn" id="=78^x1,M_K`EPoWP8B#4" collapsed="true" x="0" y="1661">
     <mutation>
-      <arg name="[Win Result]" varid="BPsrb}:o?nCP7t]1@Rfq"></arg>
-      <arg name="Detail Profit" varid="dK=o~;7~9dr8wCZ%hyh,"></arg>
+      <arg name="[Win Result]" varid="BPsrb}:o?nCP7t]1@Rfq" />
+      <arg name="Detail Profit" varid="dK=o~;7~9dr8wCZ%hyh," />
     </mutation>
     <field name="NAME">Daily Profit's Trade Again</field>
     <comment pinned="false" h="80" w="160">FRUITFELLA's Management ver. 3.0</comment>
@@ -1501,7 +1454,7 @@
             </value>
             <next>
               <block type="controls_if" id="2haL5s765kSl{T~T5Z^k">
-                <mutation else="1"></mutation>
+                <mutation else="1" />
                 <value name="IF0">
                   <block type="variables_get" id="j0Q0xvW7M*PhQfuf|p-$">
                     <field name="VAR" id="BPsrb}:o?nCP7t]1@Rfq" variabletype="">[Win Result]</field>
@@ -1525,7 +1478,7 @@
                         </value>
                         <next>
                           <block type="controls_if" id="q[~lq_B%%.lc{goYpvp,">
-                            <mutation else="1"></mutation>
+                            <mutation else="1" />
                             <value name="IF0">
                               <block type="logic_compare" id="]83KKM:A:?)Ujf@xD%3x">
                                 <field name="OP">EQ</field>
@@ -1563,7 +1516,7 @@
                             </statement>
                             <next>
                               <block type="controls_if" id="o{^p+1|a!2#Qx--x0Y2W">
-                                <mutation else="1"></mutation>
+                                <mutation else="1" />
                                 <value name="IF0">
                                   <block type="logic_compare" id="pxAL+r}tc9y[tpAiH9W:">
                                     <field name="OP">EQ</field>
@@ -1591,7 +1544,7 @@
                                 </statement>
                                 <statement name="ELSE">
                                   <block type="controls_if" id="5{8N-Va$Dq[,fYlcN6Dq">
-                                    <mutation else="1"></mutation>
+                                    <mutation else="1" />
                                     <value name="IF0">
                                       <block type="logic_compare" id="b2*+R8I~^aLo+U|havB`">
                                         <field name="OP">EQ</field>
@@ -1772,7 +1725,7 @@
                             </statement>
                             <next>
                               <block type="controls_if" id="o!|uD1{zMX.?fIJvG+`#">
-                                <mutation else="1"></mutation>
+                                <mutation else="1" />
                                 <value name="IF0">
                                   <block type="logic_compare" id="51D!W?0|`Ors_DUzMn~3">
                                     <field name="OP">EQ</field>
@@ -1864,7 +1817,7 @@
                                         </value>
                                         <statement name="DO0">
                                           <block type="controls_if" id="cKXKeYHA|Nc|m{[]fmu_">
-                                            <mutation else="1"></mutation>
+                                            <mutation else="1" />
                                             <value name="IF0">
                                               <block type="logic_compare" id="w}/TUgnxg]s^i%4IxlA^">
                                                 <field name="OP">EQ</field>
@@ -1998,7 +1951,7 @@
                     </value>
                     <next>
                       <block type="controls_if" id="?t=R4#bB1Ph_eG%)U{Zq">
-                        <mutation elseif="1" else="1"></mutation>
+                        <mutation elseif="1" else="1" />
                         <value name="IF0">
                           <block type="logic_compare" id="n(-qX6sIpX~Fo[1%T`a]">
                             <field name="OP">GTE</field>
@@ -2021,7 +1974,7 @@
                                 <field name="TEXT">abc</field>
                               </shadow>
                               <block type="text_join" id="Whtg8.!W#_q;bm-PSDK(">
-                                <mutation items="2"></mutation>
+                                <mutation items="2" />
                                 <value name="ADD0">
                                   <block type="text" id=")|MP_xd~9oo!y10?cM;O">
                                     <field name="TEXT">CONGRATULATION! Target Profit has been reached! Take Profit $</field>
@@ -2058,7 +2011,7 @@
                                 <field name="TEXT">abc</field>
                               </shadow>
                               <block type="text_join" id="]gq4NH~_PD.#^!q#_{UN">
-                                <mutation items="2"></mutation>
+                                <mutation items="2" />
                                 <value name="ADD0">
                                   <block type="text" id="T~7).e8^W6THQjOa6c:v">
                                     <field name="TEXT">UPSSS! You've Reached Stop Loss $</field>
@@ -2075,7 +2028,7 @@
                         </statement>
                         <statement name="ELSE">
                           <block type="controls_if" id="g`8h+Pq;/Z=wuJIIBr`Z">
-                            <mutation else="1"></mutation>
+                            <mutation else="1" />
                             <value name="IF0">
                               <block type="logic_compare" id="Q}%H((m|!LOeIVHKxGbv">
                                 <field name="OP">GT</field>
@@ -2097,7 +2050,7 @@
                                 <field name="NOTIFICATION_SOUND">silent</field>
                                 <value name="MESSAGE">
                                   <block type="text_join" id="So,=5m|b]84g6aQ`jzah">
-                                    <mutation items="6"></mutation>
+                                    <mutation items="6" />
                                     <value name="ADD0">
                                       <block type="text" id="Ww6Utk^Ce:2M^1:IbEYq">
                                         <field name="TEXT">Total profit $ </field>
@@ -2138,7 +2091,7 @@
                                 <field name="NOTIFICATION_SOUND">silent</field>
                                 <value name="MESSAGE">
                                   <block type="text_join" id="L/vB,K]@s{!9Qx^s!Pl-">
-                                    <mutation items="6"></mutation>
+                                    <mutation items="6" />
                                     <value name="ADD0">
                                       <block type="text" id="Z`|]KLN43:/oO3eh43%/">
                                         <field name="TEXT">Total Loss $ </field>
@@ -2203,12 +2156,12 @@
   </block>
   <block type="procedures_defnoreturn" id=",ATJ^k41u/TZVNu?}tMe" collapsed="true" x="0" y="1714">
     <mutation>
-      <arg name="Target Profit" varid="*S5@jR!:6fNu_jGh29XP"></arg>
-      <arg name="Stop Loss" varid="#zfdvs@F;$O(rYcB/,RJ"></arg>
-      <arg name="First Stake" varid="l/g[COS_p$y={!V:[u*:"></arg>
-      <arg name="Martingale Factor" varid="}PYb?[K00*b[IHmPgA7k"></arg>
-      <arg name="Martingale Level" varid="X#UMfnUF|OeyRcxIN~Y4"></arg>
-      <arg name="Do Martingale After" varid="-sYH8a;P)v}g?!iatjL,"></arg>
+      <arg name="Target Profit" varid="*S5@jR!:6fNu_jGh29XP" />
+      <arg name="Stop Loss" varid="#zfdvs@F;$O(rYcB/,RJ" />
+      <arg name="First Stake" varid="l/g[COS_p$y={!V:[u*:" />
+      <arg name="Martingale Factor" varid="}PYb?[K00*b[IHmPgA7k" />
+      <arg name="Martingale Level" varid="X#UMfnUF|OeyRcxIN~Y4" />
+      <arg name="Do Martingale After" varid="-sYH8a;P)v}g?!iatjL," />
     </mutation>
     <field name="NAME">Daily Profit's System</field>
     <comment pinned="false" h="80" w="160">Describe this function...</comment>

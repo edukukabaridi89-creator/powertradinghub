@@ -1,6 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { api_base } from '@/external/bot-skeleton';
 import { buyParameters, type BuyRequest } from './buy-params';
+import { copyParameters } from './copy-params';
 import { isProduction } from '@/components/shared';
 import brandConfig from '../../brand.config.json';
 import { APP_ID } from './config';
@@ -54,7 +55,7 @@ class NexusStore {
         rp.registerBotListeners();
         runInAction(() => {
             if (!rp.run_id) rp.run_id = `run-${Date.now()}`;
-            rp.toggleDrawer(true);
+            if (window.innerWidth > 1024) rp.toggleDrawer(true); // on phones the drawer would cover the trading buttons
         });
     };
     endTrade = () => {
@@ -107,6 +108,7 @@ class NexusStore {
     // bulk-purchase endpoint, to the followers' accounts of the same type as the logged-in account (demo -> demo, real -> real).
     private persist = () => localStorage.setItem(LS_TOKENS, JSON.stringify(this.tokens.map(t => t.token)));
     private pollTimer: ReturnType<typeof setInterval> | null = null;
+    private refreshTimer: ReturnType<typeof setTimeout> | null = null;
     private api = () => `${brandConfig.platform.derivws.url[isProduction() ? 'production' : 'staging']}${brandConfig.platform.derivws.directories.options}`;
     private headers = (token: string): Record<string, string> => ({ Authorization: `Bearer ${token}`, 'Deriv-App-ID': APP_ID });
     /** 'demo' when the account logged in to this app is a demo account. */
@@ -129,7 +131,10 @@ class NexusStore {
         } catch (e: any) {
             runInAction(() => {
                 const c = cur();
-                if (c) { c.status = 'error'; c.error = String(e?.message || e); }
+                if (!c) return;
+                c.error = String(e?.message || e);
+                // a follower that was connected keeps receiving copies when a balance refresh fails
+                if (!c.accounts.length) c.status = 'error';
             });
         }
     };
@@ -167,14 +172,16 @@ class NexusStore {
                 fetch(`${this.api()}contracts/bulk-purchase/${type}`, {
                     method: 'POST',
                     headers: { 'Deriv-App-ID': APP_ID, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contract_parameters: { ...parameters, currency }, accounts: chunk }),
+                    body: JSON.stringify({ contract_parameters: copyParameters(parameters, currency), accounts: chunk }),
                 })
                     .then(async res => ({ res, body: await res.json().catch(() => ({})) as any }))
                     .then(({ res, body }) => runInAction(() => this.recordCopy(chunk, res.ok ? body?.data?.transactions : null, body?.errors?.[0]?.message || body?.error?.message || body?.message || `Deriv answered ${res.status}`)))
                     .catch(e => runInAction(() => this.recordCopy(chunk, null, String(e?.message || e))));
             }
         });
-        setTimeout(this.refreshAll, 4000); // show the new balances
+        // show the new balances. One refresh after trading pauses: one per trade gets the token rate-limited during a fast bot
+        if (this.refreshTimer) clearTimeout(this.refreshTimer);
+        this.refreshTimer = setTimeout(this.refreshAll, 4000);
     };
     private recordCopy = (sent: { token: string; account_id: string }[], tx: any[] | null, error: string) => {
         sent.forEach((a, i) => {
@@ -183,7 +190,11 @@ class NexusStore {
             const r = Array.isArray(tx) ? tx.find(x => String(x?.account_id) === a.account_id) ?? tx[i] : null;
             const msg = r?.error?.message ?? r?.error ?? (r?.status === 'error' || r?.success === false ? r?.message || 'failed' : '');
             if (tx && !msg) { c.copied += 1; c.lastResult = `Copied to ${a.account_id}`; }
-            else { c.failed += 1; c.lastResult = `Not copied to ${a.account_id}: ${typeof msg === 'string' && msg ? msg : error}`; }
+            else {
+                c.failed += 1;
+                c.lastResult = `Not copied to ${a.account_id}: ${typeof msg === 'string' && msg ? msg : error}`;
+                this.log(c.lastResult); // say it on whatever page the master is trading from
+            }
         });
     };
     /** Called by the dispatcher: replicate the master's order on every follower account. */

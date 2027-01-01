@@ -51,6 +51,11 @@ export const AutoTraderPage = observer(() => {
                     </div>
                 )}
 
+                <div className='nx-row'>
+                    <Field label='Target profit'><Num min={0.5} step={0.5} value={auto.takeProfit} onChange={v => (auto.takeProfit = v)} /></Field>
+                    <Field label='Stop loss'><Num min={0.5} step={0.5} value={auto.stopLoss} onChange={v => (auto.stopLoss = v)} /></Field>
+                </div>
+
                 <Field label='Scan valid for'>
                     <select className='nx-input' value={auto.ttl} onChange={e => (auto.ttl = Number(e.target.value))}>
                         <option value={60}>1 minute</option><option value={120}>2 minutes</option><option value={300}>5 minutes</option><option value={600}>10 minutes</option>

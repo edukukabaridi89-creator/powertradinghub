@@ -7,7 +7,7 @@ import { api_base } from '@/external/bot-skeleton/services/api/api-base';
 import { useApiBase } from '@/hooks/useApiBase';
 import { useStore } from '@/hooks/useStore';
 import { AccountBadge } from './account-badge';
-import { getRotMarketingConfig, isDemoAccount, isMarketingLoginId } from '@/utils/account-helpers';
+import { isDemoAccount } from '@/utils/account-helpers';
 import { Localize } from '@deriv-com/translations';
 import { TAccountSwitcher } from './common/types';
 import AccountInfoWrapper from './account-info-wrapper';
@@ -57,14 +57,10 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
         if (!accountList) return [];
         return accountList
             .map(account => {
-                const upperId = String(account.loginid || '').trim().toUpperCase();
-                const marketingCfg = isMarketingLoginId(upperId) ? getRotMarketingConfig(upperId) : null;
                 const isCurrentActive = account.loginid === activeLoginid;
 
                 let numericBal = Number(account.balance ?? 0);
-                if (marketingCfg && marketingCfg.enabled) {
-                    numericBal = Number(marketingCfg.balance ?? 0);
-                } else if (isCurrentActive && client?.balance !== undefined) {
+                if (isCurrentActive && client?.balance !== undefined) {
                     const parsedClientBal = Number(client.balance);
                     if (Number.isFinite(parsedClientBal)) {
                         numericBal = parsedClientBal;

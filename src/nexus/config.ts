@@ -5,11 +5,11 @@
 // for the social links, set the variable to `none` to hide that icon. See DEPLOY.md for the full list.
 const env = (v: unknown, fallback: string) => (typeof v === 'string' && v.trim() ? v.trim() : fallback);
 const link = (v: unknown, fallback: string) => (typeof v === 'string' && v.trim().toLowerCase() === 'none' ? '' : env(v, fallback));
-export const APP_NAME = env(process.env.NEXT_PUBLIC_DERIV_APP_NAME, 'Power Trading Hub'); // splash screen name + browser tab title
-export const TAGLINE = env(process.env.NEXT_PUBLIC_TAGLINE, 'Cash In On Every Tick.'); // line under the name on the splash screen
+export const APP_NAME = env(process.env.NEXT_PUBLIC_DERIV_APP_NAME, 'POWER TRADING HUB'); // splash screen name + browser tab title
+export const TAGLINE = env(process.env.NEXT_PUBLIC_TAGLINE, 'Trade smart. Stay powered.'); // line under the name on the splash screen
 
 /** Green typed greeting shown right after the splash. Set NEXT_PUBLIC_WELCOME_MESSAGE to change it, or to `none` to turn it off. */
-export const WELCOME_MESSAGE = link(process.env.NEXT_PUBLIC_WELCOME_MESSAGE, 'Stay sharp, trader. Protect your capital and the cash will follow. Wishing you a great session today! 💚');
+export const WELCOME_MESSAGE = link(process.env.NEXT_PUBLIC_WELCOME_MESSAGE, 'Welcome to Power Trading Hub. Set your limits first, then trade with a clear head. ⚡');
 
 /** Header logo. The header shows only the logo (no name text) unless SHOW_NAME_IN_HEADER is true. */
 export const LOGO_URL = link(process.env.NEXT_PUBLIC_LOGO_URL, '/logo.png'); // file in /public (swap it for the client's logo); '' = letter badge from APP_NAME
@@ -24,19 +24,19 @@ const num = (v: unknown, d: number) => { const n = parseFloat(String(v ?? '')); 
 export const DEMO_LIMIT_TRADES = String(process.env.NEXT_PUBLIC_DEMO_LIMIT_TRADES || '').trim().toLowerCase() === 'none' ? 0 : num(process.env.NEXT_PUBLIC_DEMO_LIMIT_TRADES, 0); // 0 = no demo limit (set NEXT_PUBLIC_DEMO_LIMIT_TRADES=6 to bring it back)
 export const DEMO_LIMIT_HOURS = num(process.env.NEXT_PUBLIC_DEMO_LIMIT_HOURS, 5);
 /** Demo accounts that are never limited (the owner's own). Comma separated, set NEXT_PUBLIC_DEMO_LIMIT_EXEMPT to replace the default. */
-export const DEMO_LIMIT_EXEMPT = String(process.env.NEXT_PUBLIC_DEMO_LIMIT_EXEMPT ?? 'DOT93080648,DOT90326984').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+export const DEMO_LIMIT_EXEMPT = String(process.env.NEXT_PUBLIC_DEMO_LIMIT_EXEMPT ?? 'DOT92336167,DOT90326984').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
 
 /** Theme colours (any CSS colour). */
 export const THEME = {
-    primary: env(process.env.NEXT_PUBLIC_THEME_PRIMARY, '#0e14c0'), // main brand colour: buttons, active tab, NEW badge. Leave '' to use colors.primary from brand.config.json
+    primary: env(process.env.NEXT_PUBLIC_THEME_PRIMARY, '#12397d'), // main brand colour: buttons, active tab, NEW badge. Leave '' to use colors.primary from brand.config.json
     up: env(process.env.NEXT_PUBLIC_THEME_UP, '#4bb4b3'), // buy / rise / even buttons
     down: env(process.env.NEXT_PUBLIC_THEME_DOWN, '#ec3f3f'), // sell / fall / odd buttons
-    glowA: env(process.env.NEXT_PUBLIC_THEME_GLOW_A, '#264acf'), // splash screen: glow colour 1 (title, particles)
-    glowB: env(process.env.NEXT_PUBLIC_THEME_GLOW_B, '#4c58ff'), // splash screen: glow colour 2
-    lightning: env(process.env.NEXT_PUBLIC_THEME_LIGHTNING, '#dcffd1f0'), // splash screen: lightning
-    splashFrom: '#134006', // splash screen background: centre
-    splashTo: '#760909', // splash screen background: edge
-    tab: env(process.env.NEXT_PUBLIC_THEME_TAB, '#0e14c0'), // page tabs (Free Bots, Manual Trader...): the oval colour. Active tab is solid, others are a soft tint of it
+    glowA: env(process.env.NEXT_PUBLIC_THEME_GLOW_A, '#22c55e'), // splash screen: glow colour 1 (title, particles)
+    glowB: env(process.env.NEXT_PUBLIC_THEME_GLOW_B, '#22d3ee'), // splash screen: glow colour 2
+    lightning: env(process.env.NEXT_PUBLIC_THEME_LIGHTNING, '#7dd3fc'), // splash screen: lightning
+    splashFrom: '#10233f', // splash screen background: centre
+    splashTo: '#060d18', // splash screen background: edge
+    tab: env(process.env.NEXT_PUBLIC_THEME_TAB, '#12397d'), // page tabs (Free Bots, Manual Trader...): the oval colour. Active tab is solid, others are a soft tint of it
     tabText: env(process.env.NEXT_PUBLIC_THEME_TAB_TEXT, '#ffffff'), // text on the active tab
 };
 

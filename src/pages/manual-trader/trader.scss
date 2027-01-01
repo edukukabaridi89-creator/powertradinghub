@@ -71,3 +71,10 @@
 }
 
 .dt-card input[type='range'] { width: 100%; accent-color: var(--nx-primary, #12a66a); }
+
+/* view switch: its own row above the quick trader or the chart */
+.dt { grid-template-rows: auto minmax(0, 1fr); }
+.dt__views { grid-column: 1 / -1; display: flex; justify-content: center; gap: 4px; padding: 6px 8px; button { border: 1px solid var(--dt-border); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 700; padding: 4px 14px; cursor: pointer; &.on { background: #12397d; border-color: #12397d; color: #fff; } } }
+.dt__quick { grid-column: 1 / -1; overflow: auto; padding: 4px 10px 16px; min-height: 0; }
+@media (max-width: 1100px) { .dt { grid-template-rows: auto; align-content: start; } }
+@media (max-width: 1024px) { .dt { height: var(--tab-content-height-mobile, calc(100vh - 12.6rem)); overflow: auto; } .dt__quick { overflow: visible; padding-bottom: 90px; } }

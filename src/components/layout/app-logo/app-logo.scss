@@ -77,3 +77,11 @@
     display: block;
     max-width: 180px;
 }
+
+// The Power Trading Hub logo is navy and gold, so it sits on a white plate to stay readable on the dark header.
+.app-header__logo-img {
+    background: #fff;
+    border-radius: 6px;
+    padding: 2px 4px;
+    box-sizing: border-box;
+}

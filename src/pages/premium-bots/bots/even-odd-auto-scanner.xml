@@ -2,12 +2,10 @@
   <variables>
     <variable id="eos_stake">Stake</variable>
     <variable id="lM(APL#malJ%||o-j?:Q">Ticks</variable>
-    <variable id="`Uql9k*=(vX9c)Wyz=!f">Stake2</variable>
-    <variable id="_KovJFiIKl]H#RzczqrH">text</variable>
     <variable id="M;r4L%A;$-m+Pj`+,BG`">Martingale</variable>
     <variable id="s=(|R%#Tfro1RGg$T`ix">Take Profit</variable>
     <variable id="6TmMTa+8J=bU43;7o5xW">Stop Loss</variable>
-  </variables>
+  <variable type="" id="ptv_Next_Stake" islocal="false" iscloud="false">Next Stake</variable><variable type="" id="ptv_Total" islocal="false" iscloud="false">Total</variable></variables>
   <block type="trade_definition" id="eos_trade_def" deletable="false" x="0" y="60">
     <field name="PARAM_LABEL">NONE</field>
     <statement name="TRADE_OPTIONS">
@@ -64,54 +62,13 @@
       </block>
     </statement>
     <statement name="INITIALIZATION">
-      <block type="text_print" id="PMs.d,,a~{at`D6P|Tzd" collapsed="true">
+      <block type="variables_set"><field name="VAR" id="eos_stake" variabletype="">Stake</field><value name="VALUE"><block type="math_number"><field name="NUM">1</field></block></value><next><block type="variables_set"><field name="VAR" id="M;r4L%A;$-m+Pj`+,BG`" variabletype="">Martingale</field><value name="VALUE"><block type="math_number"><field name="NUM">2</field></block></value><next><block type="variables_set"><field name="VAR" id="s=(|R%#Tfro1RGg$T`ix" variabletype="">Take Profit</field><value name="VALUE"><block type="math_number"><field name="NUM">10</field></block></value><next><block type="variables_set"><field name="VAR" id="6TmMTa+8J=bU43;7o5xW" variabletype="">Stop Loss</field><value name="VALUE"><block type="math_number"><field name="NUM">30</field></block></value><next><block type="variables_set"><field name="VAR" id="ptv_Next_Stake" variabletype="">Next Stake</field><value name="VALUE"><block type="variables_get"><field name="VAR" id="eos_stake" variabletype="">Stake</field></block></value><next><block type="variables_set"><field name="VAR" id="ptv_Total" variabletype="">Total</field><value name="VALUE"><block type="math_number"><field name="NUM">0</field></block></value><next><block type="text_print" id="PMs.d,,a~{at`D6P|Tzd" collapsed="true">
         <value name="TEXT">
           <shadow type="text" id="YVN-O0u~0Ur{W6[fFDF,">
             <field name="TEXT">Hello you are using The Charlord Ai 😊 to trade Even Odd,All the Best</field>
           </shadow>
         </value>
-        <next>
-          <block type="variables_set" id="eos_set_stake">
-            <field name="VAR" id="eos_stake">Stake</field>
-            <value name="VALUE">
-              <block type="math_number" id="eos_stake_val">
-                <field name="NUM">1</field>
-              </block>
-            </value>
-            <next>
-              <block type="variables_set" id="CqJt{Lq0PCU,gg[s05J.">
-                <field name="VAR" id="`Uql9k*=(vX9c)Wyz=!f">Stake2</field>
-                <value name="VALUE">
-                  <block type="math_number" id="6o5@mo-*-Z8lAB^x:MgP">
-                    <field name="NUM">0.5</field>
-                  </block>
-                </value>
-                <next>
-                  <block type="variables_set" id="obBG}OufwV[B8yf^^@;k">
-                    <field name="VAR" id="M;r4L%A;$-m+Pj`+,BG`">Martingale</field>
-                    <value name="VALUE">
-                      <block type="math_number" id="YM/[Rrg*1N4EXGP#RQ:w">
-                        <field name="NUM">2</field>
-                      </block>
-                    </value>
-                    <next>
-                      <block type="variables_set" id="`J=R?hYv+IRl!docOx6B">
-                        <field name="VAR" id="s=(|R%#Tfro1RGg$T`ix">Take Profit</field>
-                        <value name="VALUE">
-                          <block type="math_number" id=")XoNa[]sCVW]5t6(YNVM">
-                            <field name="NUM">5</field>
-                          </block>
-                        </value>
-                        <next>
-                          <block type="variables_set" id="b26d6b?JcdiC%d+M2bq=">
-                            <field name="VAR" id="6TmMTa+8J=bU43;7o5xW">Stop Loss</field>
-                            <value name="VALUE">
-                              <block type="math_number" id="g(oOaf-q2P(#wGJ]3*]T">
-                                <field name="NUM">10</field>
-                              </block>
-                            </value>
-                            <next>
-                              <block type="variables_set" id="fJqs)Vdq(p?Nj?UhJ.1R">
+        <next><block type="variables_set" id="fJqs)Vdq(p?Nj?UhJ.1R">
                                 <field name="VAR" id="lM(APL#malJ%||o-j?:Q">Ticks</field>
                                 <value name="VALUE">
                                   <block type="math_number" id="3V7q.-7[g{ySj[6Nbo.?">
@@ -119,22 +76,11 @@
                                   </block>
                                 </value>
                               </block>
-                            </next>
-                          </block>
-                        </next>
-                      </block>
-                    </next>
-                  </block>
-                </next>
-              </block>
-            </next>
-          </block>
-        </next>
-      </block>
-    </statement>
+                            </next></block>
+    </next></block></next></block></next></block></next></block></next></block></next></block></statement>
     <statement name="SUBMARKET">
       <block type="trade_definition_tradeoptions" id="eos_tradeoptions">
-        <mutation xmlns="http://www.w3.org/1999/xhtml" has_first_barrier="false" has_second_barrier="false" has_prediction="false"></mutation>
+        <mutation has_first_barrier="false" has_second_barrier="false" has_prediction="false" />
         <field name="DURATIONTYPE_LIST">t</field>
         <value name="DURATION">
           <shadow type="math_number" id="eos_dur_shadow">
@@ -149,7 +95,7 @@
             <field name="NUM">1</field>
           </shadow>
           <block type="variables_get" id="eos_amt_var">
-            <field name="VAR" id="eos_stake">Stake</field>
+            <field name="VAR" id="ptv_Next_Stake">Next Stake</field>
           </block>
         </value>
       </block>
@@ -157,151 +103,7 @@
   </block>
   <block type="after_purchase" id="eos_after_purchase" x="1083" y="60">
     <statement name="AFTERPURCHASE_STACK">
-      <block type="controls_if" id="illrBUPr2[,([B;}AeV8">
-        <mutation xmlns="http://www.w3.org/1999/xhtml" else="1"></mutation>
-        <value name="IF0">
-          <block type="contract_check_result" id="uBLTcP+=Cd?6RdlXKY4]">
-            <field name="CHECK_RESULT">loss</field>
-          </block>
-        </value>
-        <statement name="DO0">
-          <block type="variables_set" id="~LGnlmHnG;Sw`2VeQ~{a">
-            <field name="VAR" id="eos_stake">Stake</field>
-            <value name="VALUE">
-              <block type="math_arithmetic" id="N~fYJ@B7@u9v0}tTw$8J">
-                <field name="OP">MULTIPLY</field>
-                <value name="A">
-                  <shadow type="math_number" id="*1wuXKMt~R6/eH/2i|$8">
-                    <field name="NUM">1</field>
-                  </shadow>
-                  <block type="variables_get" id="b8|J{!/Tj}VwRS{UVhQR">
-                    <field name="VAR" id="eos_stake">Stake</field>
-                  </block>
-                </value>
-                <value name="B">
-                  <shadow type="math_number" id="O0$r2~{zBrgC08a=u*`o">
-                    <field name="NUM">1</field>
-                  </shadow>
-                  <block type="variables_get" id="2neEkf+Ay[v0gow.-s!*">
-                    <field name="VAR" id="M;r4L%A;$-m+Pj`+,BG`">Martingale</field>
-                  </block>
-                </value>
-              </block>
-            </value>
-          </block>
-        </statement>
-        <statement name="ELSE">
-          <block type="variables_set" id="2p^#x`!GbMp=S{Ce!J{.">
-            <field name="VAR" id="eos_stake">Stake</field>
-            <value name="VALUE">
-              <block type="variables_get" id="p=LU7$*SB%nMd^::Hr*w">
-                <field name="VAR" id="`Uql9k*=(vX9c)Wyz=!f">Stake2</field>
-              </block>
-            </value>
-          </block>
-        </statement>
-        <next>
-          <block type="controls_if" id="l;i}f}Xyq[wOtC+W2bru">
-            <mutation xmlns="http://www.w3.org/1999/xhtml" else="1"></mutation>
-            <value name="IF0">
-              <block type="logic_compare" id="6+cDviE0W!hxF]rN0uj1">
-                <field name="OP">GTE</field>
-                <value name="A">
-                  <block type="total_profit" id="Yv2y!h)eBtOWrjw2jy,L"></block>
-                </value>
-                <value name="B">
-                  <block type="variables_get" id=".u[n)wW8WQrBp81#;aJ[">
-                    <field name="VAR" id="s=(|R%#Tfro1RGg$T`ix">Take Profit</field>
-                  </block>
-                </value>
-              </block>
-            </value>
-            <statement name="DO0">
-              <block type="text_join" id="8BYfe6Lq5(kRpRfH-P/S">
-                <field name="VARIABLE" id="_KovJFiIKl]H#RzczqrH">text</field>
-                <statement name="STACK">
-                  <block type="text_statement" id="nSh0ZREz(YzyWd`qW{v3">
-                    <value name="TEXT">
-                      <shadow type="text" id="7R:tx:Fd-@$M+hr7Iq2a">
-                        <field name="TEXT">WOW!! Take profit hit</field>
-                      </shadow>
-                    </value>
-                    <next>
-                      <block type="text_statement" id="Q.@|!-]Fs`inw_-DccQJ">
-                        <value name="TEXT">
-                          <shadow type="text" id="SQYNZ4[-XkLLQFe/,v0M">
-                            <field name="TEXT"></field>
-                          </shadow>
-                          <block type="total_profit" id="+TK@;bP$7:.~JEj-%bks"></block>
-                        </value>
-                        <next>
-                          <block type="text_statement" id="~A95n31^Nei#R{JL/9:p">
-                            <value name="TEXT">
-                              <shadow type="text" id="ieV3yDgE35r%P`[au@4#">
-                                <field name="TEXT">Dollars were made 😂😂, Keep going</field>
-                              </shadow>
-                            </value>
-                          </block>
-                        </next>
-                      </block>
-                    </next>
-                  </block>
-                </statement>
-                <next>
-                  <block type="text_print" id="y]`,+za47V[Yq:$5uCbi">
-                    <value name="TEXT">
-                      <shadow type="text" id="=+L:[miYHwc6Q0jJAL#v">
-                        <field name="TEXT">abc</field>
-                      </shadow>
-                      <block type="variables_get" id="]`:Q~HMxX),2RNhrdc9p">
-                        <field name="VAR" id="_KovJFiIKl]H#RzczqrH">text</field>
-                      </block>
-                    </value>
-                  </block>
-                </next>
-              </block>
-            </statement>
-            <statement name="ELSE">
-              <block type="controls_if" id="wR`hnt%hY7BVfhohI=Kd">
-                <value name="IF0">
-                  <block type="logic_compare" id="M:3^esWoX4kSFf(;0Z0a">
-                    <field name="OP">LTE</field>
-                    <value name="A">
-                      <block type="total_profit" id=";+6/X#zGTI=aQxbK4|Vo"></block>
-                    </value>
-                    <value name="B">
-                      <block type="math_single" id="G[J}3vWXP;o-E;wG`FUh">
-                        <field name="OP">NEG</field>
-                        <value name="NUM">
-                          <shadow type="math_number" id="#;.=AFt.xl,_O{sO;n}|">
-                            <field name="NUM">9</field>
-                          </shadow>
-                          <block type="variables_get" id="]8Dp9vggiO[^D-SYG80Z">
-                            <field name="VAR" id="6TmMTa+8J=bU43;7o5xW">Stop Loss</field>
-                          </block>
-                        </value>
-                      </block>
-                    </value>
-                  </block>
-                </value>
-                <statement name="DO0">
-                  <block type="text_print" id="0v7%Fm+0]c0st!M4ESOZ">
-                    <value name="TEXT">
-                      <shadow type="text" id="94OIxA$tE^B(@Kk$R)^d">
-                        <field name="TEXT">STOP LOSS!!</field>
-                      </shadow>
-                    </value>
-                  </block>
-                </statement>
-                <next>
-                  <block type="trade_again" id="eos_trade_again"></block>
-                </next>
-              </block>
-            </statement>
-          </block>
-        </next>
-      </block>
-    </statement>
+      <block type="math_change"><field name="VAR" id="ptv_Total" variabletype="">Total</field><value name="DELTA"><block type="read_details"><field name="DETAIL_INDEX">4</field></block></value><next><block type="controls_if"><mutation else="1" /><value name="IF0"><block type="contract_check_result"><field name="CHECK_RESULT">win</field></block></value><statement name="DO0"><block type="variables_set"><field name="VAR" id="ptv_Next_Stake" variabletype="">Next Stake</field><value name="VALUE"><block type="variables_get"><field name="VAR" id="eos_stake" variabletype="">Stake</field></block></value></block></statement><statement name="ELSE"><block type="variables_set"><field name="VAR" id="ptv_Next_Stake" variabletype="">Next Stake</field><value name="VALUE"><block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A"><block type="variables_get"><field name="VAR" id="ptv_Next_Stake" variabletype="">Next Stake</field></block></value><value name="B"><block type="variables_get"><field name="VAR" id="M;r4L%A;$-m+Pj`+,BG`" variabletype="">Martingale</field></block></value></block></value></block></statement><next><block type="controls_if"><mutation else="1" /><value name="IF0"><block type="logic_compare"><field name="OP">GTE</field><value name="A"><block type="variables_get"><field name="VAR" id="ptv_Total" variabletype="">Total</field></block></value><value name="B"><block type="variables_get"><field name="VAR" id="s=(|R%#Tfro1RGg$T`ix" variabletype="">Take Profit</field></block></value></block></value><statement name="DO0"><block type="notify"><field name="NOTIFICATION_TYPE">success</field><field name="NOTIFICATION_SOUND">silent</field><value name="MESSAGE"><shadow type="text"><field name="TEXT">Take profit reached. Bot stopped.</field></shadow></value></block></statement><statement name="ELSE"><block type="controls_if"><mutation else="1" /><value name="IF0"><block type="logic_compare"><field name="OP">LTE</field><value name="A"><block type="variables_get"><field name="VAR" id="ptv_Total" variabletype="">Total</field></block></value><value name="B"><block type="math_arithmetic"><field name="OP">MINUS</field><value name="A"><block type="math_number"><field name="NUM">0</field></block></value><value name="B"><block type="variables_get"><field name="VAR" id="6TmMTa+8J=bU43;7o5xW" variabletype="">Stop Loss</field></block></value></block></value></block></value><statement name="DO0"><block type="notify"><field name="NOTIFICATION_TYPE">warn</field><field name="NOTIFICATION_SOUND">silent</field><value name="MESSAGE"><shadow type="text"><field name="TEXT">Stop loss reached. Bot stopped.</field></shadow></value></block></statement><statement name="ELSE"><block type="trade_again" /></statement></block></statement></block></next></block></next></block></statement>
   </block>
   <block type="before_purchase" id="eos_before_purchase" deletable="false" x="0" y="1128">
     <statement name="BEFOREPURCHASE_STACK">
@@ -327,7 +129,7 @@
             </value>
             <value name="B">
               <block type="text" id="eos_empty_market">
-                <field name="TEXT"></field>
+                <field name="TEXT" />
               </block>
             </value>
           </block>

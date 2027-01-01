@@ -66,7 +66,7 @@ export default defineConfig({
         NEXT_PUBLIC_TIKTOK_URL: JSON.stringify(process.env.NEXT_PUBLIC_TIKTOK_URL ?? ''),
         NEXT_PUBLIC_DEMO_LIMIT_TRADES: JSON.stringify(process.env.NEXT_PUBLIC_DEMO_LIMIT_TRADES ?? ''),
         NEXT_PUBLIC_DEMO_LIMIT_HOURS: JSON.stringify(process.env.NEXT_PUBLIC_DEMO_LIMIT_HOURS ?? ''),
-        NEXT_PUBLIC_DEMO_LIMIT_EXEMPT: JSON.stringify(process.env.NEXT_PUBLIC_DEMO_LIMIT_EXEMPT ?? 'DOT93080648,DOT90326984'),
+        NEXT_PUBLIC_DEMO_LIMIT_EXEMPT: JSON.stringify(process.env.NEXT_PUBLIC_DEMO_LIMIT_EXEMPT ?? 'DOT92336167,DOT90326984'),
         NEXT_PUBLIC_ENTRY_SCREEN: JSON.stringify(process.env.NEXT_PUBLIC_ENTRY_SCREEN ?? ''),
         NEXT_PUBLIC_ALLOW_INSPECT: JSON.stringify(process.env.NEXT_PUBLIC_ALLOW_INSPECT ?? ''),
         GD_CLIENT_ID: JSON.stringify(process.env.GD_CLIENT_ID),

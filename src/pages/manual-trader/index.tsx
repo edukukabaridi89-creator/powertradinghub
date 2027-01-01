@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
 import { buyParameters } from '@/nexus/buy-params';
@@ -10,6 +10,7 @@ import { availableTypes, defaultForm, requestFor, typeById, UNIT_LABEL, validate
 import { positions, sellPosition } from '@/nexus/positions';
 import { nexus } from '@/nexus/store';
 import { DigitCircles } from '@/nexus/ui';
+import { QuickTrade } from '@/nexus/quick-trade';
 import ChartWrapper from '../chart/chart-wrapper';
 import { Check, Stepper, useQuote } from './fields';
 import { SideGlyph, TypeIcon } from './icons';
@@ -38,7 +39,7 @@ const BuyButton = ({ def, side, form, symbol, currency, onBuy }: { def: TradeTyp
     );
 };
 
-export const ManualTrader = observer(() => {
+const ChartTrader = observer(() => {
     const { chart_store, client } = useStore();
     const symbol = chart_store.symbol;
     const currency = client.currency || 'USD';
@@ -63,8 +64,14 @@ export const ManualTrader = observer(() => {
     }, [symbol]);
     useEffect(() => { if (types.length && !types.some(t => t.id === typeId)) setTypeId(types[0].id); }, [types]);
     // keep DCircles / Hedge / Bot Builder on the same volatility market as the chart
-    useEffect(() => { if (symbol && SYMBOLS.some(s => s.id === symbol)) nexus.setSymbol(symbol); }, [symbol]);
-    useEffect(() => { if (nexus.symbol && chart_store.symbol !== nexus.symbol) chart_store.onSymbolChange(nexus.symbol); }, []);
+    const synced = useRef(false);
+    useEffect(() => {
+        if (!synced.current) {
+            synced.current = true;
+            if (nexus.symbol && chart_store.symbol !== nexus.symbol) return chart_store.onSymbolChange(nexus.symbol);
+        }
+        if (symbol && SYMBOLS.some(s => s.id === symbol)) nexus.setSymbol(symbol);
+    }, [symbol]);
 
     const multipliers = rangeOf(available, 'MULTUP', 'multiplier_range', [10, 20, 30, 40, 50]);
     const growthRates = rangeOf(available, 'ACCU', 'growth_rate_range', [0.01, 0.02, 0.03, 0.04, 0.05]);
@@ -182,3 +189,17 @@ export const ManualTrader = observer(() => {
         </>
     );
 });
+
+/** Quick view (one screen, best on phones) is the default; "Chart" keeps the full chart and every other trade type. */
+export const ManualTrader = () => {
+    const [view, setView] = useState<'quick' | 'chart'>('quick');
+    return (
+        <>
+            <div className='dt__views' role='tablist' aria-label='Manual Trader view'>
+                <button role='tab' aria-selected={view === 'quick'} className={view === 'quick' ? 'on' : ''} onClick={() => setView('quick')}>Quick trade</button>
+                <button role='tab' aria-selected={view === 'chart'} className={view === 'chart' ? 'on' : ''} onClick={() => setView('chart')}>Chart &amp; more types</button>
+            </div>
+            {view === 'quick' ? <div className='dt__quick'><QuickTrade /></div> : <ChartTrader />}
+        </>
+    );
+};

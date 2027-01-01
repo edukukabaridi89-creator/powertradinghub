@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 /* [AI] - Analytics removed - utility functions moved to @/utils/account-helpers */
-import { getRotMarketingConfig, isMarketingLoginId, isVirtualAccount } from '@/utils/account-helpers';
+import { isVirtualAccount } from '@/utils/account-helpers';
 /* [/AI] */
 import { CurrencyIcon } from '@/components/currency/currency-icon';
 import { addComma, getDecimalPlaces } from '@/components/shared';
@@ -28,15 +28,8 @@ const useActiveAccount = ({
         if (!activeAccount) return undefined;
 
         const isVirtual = isVirtualAccount(activeAccount.loginid);
-        const upperId = String(activeAccount.loginid || '').trim().toUpperCase();
-        const marketingCfg = isMarketingLoginId(upperId) ? getRotMarketingConfig(upperId) : null;
-
         let resolvedBalanceStr: string;
-        if (marketingCfg && marketingCfg.enabled) {
-            resolvedBalanceStr = addComma(
-                Number(marketingCfg.balance || 0).toFixed(getDecimalPlaces(activeAccount.currency))
-            );
-        } else if (currentBalanceData?.balance !== undefined) {
+        if (currentBalanceData?.balance !== undefined) {
             resolvedBalanceStr = addComma(
                 Number(currentBalanceData.balance).toFixed(getDecimalPlaces(currentBalanceData.currency))
             );

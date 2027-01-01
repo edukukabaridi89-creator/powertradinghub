@@ -3,9 +3,6 @@ import { action, computed, makeObservable, observable } from 'mobx';
 /* [AI] - Analytics removed - utility functions moved to @/utils/account-helpers */
 import {
     getAccountId,
-    getRotMarketingConfig,
-    isMarketingLoginId,
-    syncMarketingBalanceToStoredAccounts,
 } from '@/utils/account-helpers';
 /* [/AI] */
 import { isEmptyObject } from '@/components/shared';
@@ -43,39 +40,6 @@ export default class ClientStore {
     private is_regenerating = false;
     private instance_id: string = '';
 
-    private applyMarketingBalanceIfApplicable(targetLoginId?: string, rawBalance?: string | number) {
-        const id = String(targetLoginId || this.loginid || '').trim().toUpperCase();
-        if (id && isMarketingLoginId(id)) {
-            const cfg = getRotMarketingConfig(id);
-            if (cfg && cfg.enabled) {
-                const fixedNum = Number(Number(cfg.balance || 0).toFixed(2));
-                syncMarketingBalanceToStoredAccounts(id, fixedNum);
-
-                if (this.accounts && typeof this.accounts === 'object') {
-                    Object.keys(this.accounts).forEach(key => {
-                        if (key.toUpperCase() === id && this.accounts[key]) {
-                            this.accounts[key] = { ...this.accounts[key], balance: fixedNum };
-                        }
-                    });
-                }
-                if (Array.isArray(this.account_list)) {
-                    this.account_list = this.account_list.map(acc =>
-                        String(acc?.loginid || '').trim().toUpperCase() === id
-                            ? { ...acc, balance: fixedNum }
-                            : acc
-                    );
-                }
-                if (String(this.loginid || '').trim().toUpperCase() === id) {
-                    this.balance = fixedNum.toFixed(2);
-                }
-                return true;
-            }
-        }
-        if (rawBalance !== undefined) {
-            this.balance = String(rawBalance);
-        }
-        return false;
-    }
 
     onAuthorizeEvent = (data: {
         account_list?: TAuthData['account_list'];
@@ -92,10 +56,6 @@ export default class ClientStore {
             localStorage.setItem('active_loginid', data.current_account.loginid);
 
             this.setWebSocketLoginId(data.current_account.loginid);
-
-            if (this.applyMarketingBalanceIfApplicable(data.current_account.loginid, data.current_account.balance)) {
-                return;
-            }
 
             if (typeof data.current_account.balance === 'number') {
                 this.setBalance(data.current_account.balance.toString());
@@ -231,38 +191,12 @@ export default class ClientStore {
     setAccountList = (account_list?: TAuthData['account_list']) => {
         this.accounts = {};
         account_list?.forEach(account => {
-            const upperId = String(account.loginid || '').trim().toUpperCase();
-            if (isMarketingLoginId(upperId)) {
-                const cfg = getRotMarketingConfig(upperId);
-                if (cfg && cfg.enabled) {
-                    const fixedNum = Number(Number(cfg.balance || 0).toFixed(2));
-                    this.accounts[account.loginid] = { ...account, balance: fixedNum };
-                    return;
-                }
-            }
             this.accounts[account.loginid] = account;
         });
-        if (account_list) {
-            this.account_list = account_list.map(acc => {
-                const upperId = String(acc?.loginid || '').trim().toUpperCase();
-                if (isMarketingLoginId(upperId)) {
-                    const cfg = getRotMarketingConfig(upperId);
-                    if (cfg && cfg.enabled) {
-                        return { ...acc, balance: Number(Number(cfg.balance || 0).toFixed(2)) };
-                    }
-                }
-                return acc;
-            });
-        }
-        if (this.loginid && isMarketingLoginId(this.loginid)) {
-            this.applyMarketingBalanceIfApplicable(this.loginid);
-        }
+        if (account_list) this.account_list = account_list;
     };
 
     setBalance = (balance: string) => {
-        if (this.applyMarketingBalanceIfApplicable(this.loginid, balance)) {
-            return;
-        }
         this.balance = balance;
     };
 
