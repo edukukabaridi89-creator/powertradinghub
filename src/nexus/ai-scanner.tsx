@@ -5,6 +5,7 @@ import { ai, startAiRun, stopAi } from './ai-engine';
 import { MODES, WINDOW, type Mode } from './ai-logic';
 import { riskProblem, type Risk } from './bot-risk';
 import { symbolName } from './config';
+import { speedState } from './speed';
 import { hub } from './ticks-hub';
 import './bot-setup.scss';
 
@@ -35,6 +36,7 @@ const Matrix = observer(() => (
 /** Pop-up opened by the AI button: pick a trade type, set the limits, start. */
 export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
     const [margin, setMargin] = useState('8');
+    const [turbo, setTurbo] = useState(speedState.mode === 'TURBO');
     const [mode, setMode] = useState<Mode | null>(null);
     const [values, setValues] = useState({ stake: '1', martingale: '2', takeProfit: '5', stopLoss: '20' });
     const risk: Risk = { stake: Number(values.stake), martingale: Number(values.martingale), takeProfit: Number(values.takeProfit), stopLoss: Number(values.stopLoss) };
@@ -87,11 +89,11 @@ export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
                         onSubmit={e => {
                             e.preventDefault();
                             if (problem) return;
-                            startAiRun(chosen.id, chosen.title, Math.max(0, Number(margin) || 0), risk);
+                            startAiRun(chosen.id, chosen.title, Math.max(0, Number(margin) || 0), risk, turbo);
                         }}
                     >
                         <p>
-                            {chosen.title}: scans every volatility (last {WINDOW} ticks) and moves market only when the scan finds a stronger one.
+                            {chosen.title}: scans every volatility (last {WINDOW} ticks), then stays on the one it picks until a trade loses.
                         </p>
                         <div className='pt-fields'>
                             {FIELDS.map(f => (
@@ -108,6 +110,10 @@ export const AiScanner = observer(({ onClose }: { onClose: () => void }) => {
                             </label>
                         </div>
                         <p>Example: Even is normally 50%, so 8 means it waits for 58% or more.</p>
+                        <label className='pt-check'>
+                            <input type='checkbox' checked={turbo} onChange={e => setTurbo(e.target.checked)} />
+                            <span>Turbo run: buy on every tick while it is winning</span>
+                        </label>
                         {problem && <p className='pt-error'>{problem}</p>}
                         <p>These markets are random. Scanning cannot predict the next tick, and you can lose money.</p>
                         <div className='pt-actions'>

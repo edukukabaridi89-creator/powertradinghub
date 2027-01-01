@@ -132,3 +132,4 @@
 }
 @keyframes pt-sweep { to { top: 100%; } }
 .pt-status .pt-status__open { background: transparent; padding: 0; text-align: left; font-weight: 400; color: inherit; }
+.pt-check { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; font-size: 1.35rem; cursor: pointer; input { width: 18px; height: 18px; } }
