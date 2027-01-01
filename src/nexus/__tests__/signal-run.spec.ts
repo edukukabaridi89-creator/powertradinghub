@@ -1,3 +1,4 @@
+import { speedState } from '../speed';
 import { signalRun, signalSettings, startSignalRun, stopSignalRun } from '../signal-run';
 
 const ticks: ((s: string, n: number) => void)[] = [];
@@ -31,6 +32,7 @@ const tick = async (d: number) => {
 
 describe('Signals run', () => {
     beforeEach(() => {
+        speedState.mode = 'NORMAL';
         results.length = 0;
         stakes.length = 0;
         Object.assign(signalSettings, { stake: 1, mult: 2, takeProfit: 4, stopLoss: 10, waitAgain: false });
@@ -56,5 +58,14 @@ describe('Signals run', () => {
         for (let i = 0; i < 6; i++) await tick(1);
         expect(stakes).toEqual([1, 2, 4]);
         expect(signalRun.on).toBe(false);
+    });
+
+    it('in Fast mode buys again as soon as the result is in, without waiting for a tick', async () => {
+        speedState.mode = 'FAST';
+        startSignalRun(suggestion);
+        await tick(7);
+        await new Promise(r => setTimeout(r, 0));
+        expect(stakes).toEqual([1, 1, 1, 1]);
+        expect(signalRun.on).toBe(false); // target of 4 reached
     });
 });

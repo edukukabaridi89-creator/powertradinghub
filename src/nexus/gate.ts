@@ -4,7 +4,8 @@ import { speedState } from './speed';
 /** Applies the global Execution Speed Mode to one automated module. Mode is read live on every tick. */
 export class SpeedGate {
     private pending = 0;
-    private last: Record<string, number> = {};
+    /** FAST mode: called as soon as the last open trade has its result, so the next one need not wait for a tick. */
+    onIdle: (() => void) | null = null;
     /** Trades still waiting for their result. */
     get open() {
         return this.pending;
@@ -12,19 +13,17 @@ export class SpeedGate {
     get busy() {
         return this.pending > 0;
     }
-    can(symbol: string, seq: number) {
-        const m = speedState.mode;
-        if (m === 'TURBO') return true; // every tick, no waiting
-        if (m === 'SKIP_TICK') return seq - (this.last[symbol] ?? -99) >= 2; // skip exactly 1 tick after a trade
-        return this.pending === 0; // NORMAL: previous contracts must have settled
+    can(_symbol: string, _seq: number) {
+        if (speedState.mode === 'TURBO') return true; // every tick, no waiting
+        return this.pending === 0; // previous contracts must have settled
     }
-    async run<T>(symbol: string, seq: number, fire: () => Promise<T>) {
-        this.last[symbol] = seq;
+    async run<T>(_symbol: string, _seq: number, fire: () => Promise<T>) {
         this.pending++;
         try {
             return await fire();
         } finally {
             this.pending--;
+            if (!this.pending && speedState.mode === 'FAST') this.onIdle?.();
         }
     }
 }

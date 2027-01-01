@@ -37,7 +37,7 @@ class NexusStore {
     setSpeed = (m: SpeedMode) => {
         this.executionSpeedMode = m;
         speedState.mode = m; // read live by the bot engine + every runner
-        localStorage.setItem('nexus_speed', m);
+        localStorage.setItem('nexus_speed_mode', m);
     };
     goTab = (index: number) => this.root?.dashboard?.setActiveTab(index);
     getLoginid = (): string | undefined => this.root?.client?.loginid;

@@ -69,8 +69,10 @@ const place = async (mine: number, stake: number) => {
     }
 };
 
+let lastSeq = 0;
 const tick = (sym: string, seq: number) => {
     if (!signalRun.on || sym !== signalRun.symbol) return;
+    lastSeq = seq;
     if (!signalRun.armed) {
         if (hub.feed(sym)?.digits.at(-1) !== signalRun.trigger) return;
         runInAction(() => (signalRun.armed = true));
@@ -92,6 +94,7 @@ export const startSignalRun = (s: Suggestion) => {
     session++;
     atRisk = 0;
     gate = new SpeedGate();
+    gate.onIdle = () => tick(s.symbol, lastSeq);
     runInAction(() =>
         Object.assign(signalRun, { on: true, symbol: s.symbol, label: s.label, type: s.type, barrier: s.barrier, trigger: s.trigger, armed: false, wins: 0, lost: 0, streak: 0, pnl: 0, status: '' })
     );

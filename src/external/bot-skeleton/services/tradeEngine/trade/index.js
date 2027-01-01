@@ -19,27 +19,6 @@ import Ticks from './Ticks';
 import Total from './Total';
 
 
-/* Resolves true after `n` fresh ticks, or false if the bot is stopped meanwhile. */
-const waitTicks = (store, n) =>
-    new Promise(resolve => {
-        let seen = 0;
-        let prev = store.getState().newTick;
-        const unsubscribe = store.subscribe(() => {
-            const { newTick, scope } = store.getState();
-            if (scope === constants.STOP) {
-                unsubscribe();
-                return resolve(false);
-            }
-            if (newTick !== prev) {
-                prev = newTick;
-                if (++seen >= n) {
-                    unsubscribe();
-                    resolve(true);
-                }
-            }
-        });
-    });
-
 const watchBefore = store =>
     watchScope({
         store,
@@ -54,6 +33,21 @@ const watchDuring = store =>
         stopScope: constants.STOP,
         passScope: constants.DURING_PURCHASE,
         passFlag: 'openContract',
+    });
+
+/* FAST: a sold contract is noticed the moment the result arrives; an open one is still followed tick by tick. */
+const watchDuringFast = store =>
+    new Promise(resolve => {
+        if (store.getState().scope === constants.STOP) return resolve(false);
+        let tick = store.getState().newTick;
+        const unsubscribe = store.subscribe(() => {
+            const { scope, newTick, openContract } = store.getState();
+            const sold = scope === constants.STOP;
+            if (!sold && (newTick === tick || scope !== constants.DURING_PURCHASE || !openContract)) return;
+            tick = newTick;
+            unsubscribe();
+            resolve(!sold);
+        });
     });
 
 /* The watchScope function is called randomly and resets the prevTick
@@ -195,7 +189,8 @@ export default class TradeEngine extends Balance(Purchase(Sell(OpenContract(Prop
 
     /* Global Execution Speed Mode (see src/nexus/speed.ts), read live on every call:
      *  NORMAL    - untouched: wait for settlement before the next trade.
-     *  SKIP_TICK - after a trade completes, skip exactly 1 tick before evaluating the next entry.
+     *  FAST      - (default) waits for the result, then moves on at once: no extra tick to notice the result
+     *              and no extra tick before the next buy.
      *  TURBO     - do not wait for settlement: release the single-contract lock right after the buy so the
      *              next trade fires on the very next tick. Settlement is tracked in the background
      *              (logged + totals). The stake stays at the starting stake (Purchase.js) and after-purchase blocks see
@@ -203,11 +198,11 @@ export default class TradeEngine extends Balance(Purchase(Sell(OpenContract(Prop
     watch(watchName) {
         const mode = speedState.mode;
         if (watchName === 'before') {
-            return watchBefore(this.store).then(async is_ready => {
-                const should_skip = this.skip_tick_pending && mode === 'SKIP_TICK';
-                this.skip_tick_pending = false;
-                return is_ready && should_skip ? waitTicks(this.store, 1) : is_ready;
-            });
+            const { scope, proposalsReady: ready } = this.store.getState();
+            // once per finished trade, so a bot that is waiting for its entry still looks once per tick
+            const instant = this.instant_entry && mode === 'FAST' && scope === constants.BEFORE_PURCHASE && ready;
+            this.instant_entry = false;
+            return instant ? Promise.resolve(true) : watchBefore(this.store);
         }
         if (mode === 'TURBO' && this.contractId) {
             this.turbo_contracts = this.turbo_contracts || new Set();
@@ -218,8 +213,8 @@ export default class TradeEngine extends Balance(Purchase(Sell(OpenContract(Prop
             this.store.dispatch(sell()); // scope -> STOP, so after_purchase + trade_again run immediately
             return Promise.resolve(false);
         }
-        return watchDuring(this.store).then(is_open => {
-            if (!is_open) this.skip_tick_pending = true;
+        return (mode === 'FAST' ? watchDuringFast(this.store) : watchDuring(this.store)).then(is_open => {
+            if (!is_open) this.instant_entry = true;
             return is_open;
         });
     }

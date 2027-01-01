@@ -69,7 +69,7 @@ export const RiskCalculator = observer(() => {
                 {plan.valid && (
                     <>
                         <div className='nx-rc__big'>
-                            <span>Stake to use (10% of capital)</span>
+                            <span>Stake to use ({Math.round((plan.stake / plan.capital) * 1000) / 10}% of capital)</span>
                             <b>{money(plan.stake, cur)}</b>
                         </div>
                         <p className='nx-muted'>With a ×{MULTIPLIER} martingale (stake doubles after each loss), a losing streak costs:</p>

@@ -141,7 +141,8 @@ const beep = () => {
 export const useAutoEngine = () =>
     useEffect(() => {
         const gate = new SpeedGate();
-        const off = hub.onTick((sym, seq) => {
+        let lastSeq = 0;
+        const onTick = (sym: string, seq: number) => {
             const sc = auto.scan;
             if (!sc || sc.expired || sym !== sc.symbol) return;
             const signal = hub.feed(sym)?.digits.at(-1) === sc.trigger;
@@ -160,8 +161,11 @@ export const useAutoEngine = () =>
                 showLimit({ kind: 'loss', total: Math.round(auto.pnl * 100) / 100, limit: auto.stopLoss, bot: 'Auto Trader', currency: nexus.root?.client?.currency || 'USD', blocked: stake });
                 return;
             }
+            lastSeq = seq;
             gate.run(sym, seq, () => place(sym));
-        });
+        };
+        const off = hub.onTick(onTick);
+        gate.onIdle = () => auto.scan && onTick(auto.scan.symbol, lastSeq);
         const clock = setInterval(() => {
             if (!auto.scan) return; // nothing to count down
             runInAction(() => (auto.now = Date.now()));

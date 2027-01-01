@@ -12,7 +12,6 @@ import { navigateToTransfer } from '@/utils/transfer-utils';
 import { Localize } from '@deriv-com/translations';
 import { Header, useDevice, Wrapper } from '@deriv-com/ui';
 import { AppLogo } from '../app-logo';
-import { SpeedSelector } from '../../../nexus/speed-selector';
 import { SocialLinks } from '../../../nexus/social-links';
 import AccountSwitcher from './account-switcher';
 import MenuItems from './menu-items';
@@ -254,7 +253,6 @@ const AppHeader = observer(() => {
                 </Wrapper>
                 <Wrapper variant='right'>
                     <div className='nx-header-cluster'>
-                        <SpeedSelector compact={!isDesktop} />
                         {renderAccountSection('right')}
                     </div>
                 </Wrapper>

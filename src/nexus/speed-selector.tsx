@@ -5,11 +5,11 @@ import { SPEED_MODES } from './speed';
 import { nexus } from './store';
 import './speed-selector.scss';
 
-/** Sits next to the account balance in the header. Desktop: 3 buttons. `compact` (mobile): a small dropdown. */
+/** Sits beside the Run button. Desktop: 3 buttons. `compact` (mobile): a small dropdown. */
 export const SpeedSelector = observer(({ compact = false }: { compact?: boolean }) =>
     compact ? (
         <select className='nx-speed nx-speed--compact' aria-label='Execution speed' value={nexus.executionSpeedMode} onChange={e => nexus.setSpeed(e.target.value)}>
-            {SPEED_MODES.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
+            {SPEED_MODES.map(m => <option key={m.id} value={m.id}>⚡ {m.label}</option>)}
         </select>
     ) : (
         <div className='nx-speed' role='radiogroup' aria-label='Execution speed'>

@@ -2,8 +2,15 @@ import type { BotSpec } from './studio/bot-spec';
 import { MIN_STAKE } from './studio/bot-spec';
 import type { Suggestion } from './signals';
 
-/** Stake = 10% of capital, doubled after every loss (martingale x2). */
-export const STAKE_PCT = 0.1;
+/**
+ * Stake: 2% of capital, doubled after every loss (martingale x2). A small account takes a bigger share, because Deriv has
+ * a minimum stake: 10% up to 10, then 1.00 until 2% grows past it.
+ */
+export const STAKE_PCT = 0.02;
+const SMALL_PCT = 0.1;
+/** The plan rides at most this many losses in a row before going back to the first stake. */
+const MAX_LOSSES = 4;
+export const stakeShare = (capital: number) => Math.max(Math.min(capital * SMALL_PCT, 1), capital * STAKE_PCT);
 export const MULTIPLIER = 2;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -22,11 +29,11 @@ export type Plan = {
 
 export const planFor = (capital: number): Plan => {
     const cap = Number.isFinite(capital) && capital > 0 ? capital : 0;
-    const stake = r2(cap * STAKE_PCT);
+    const stake = r2(stakeShare(cap));
     const valid = cap > 0 && stake >= MIN_STAKE;
     const steps: Step[] = [];
     let lost = 0;
-    for (let n = 1; n <= 6 && valid; n++) {
+    for (let n = 1; n <= MAX_LOSSES && valid; n++) {
         const s = r2(stake * MULTIPLIER ** (n - 1));
         lost = r2(lost + s);
         steps.push({ n, stake: s, lost, affordable: lost <= cap });
@@ -38,7 +45,7 @@ export const planFor = (capital: number): Plan => {
         capital: cap,
         stake,
         valid,
-        minCapital: r2(MIN_STAKE / STAKE_PCT),
+        minCapital: r2(MIN_STAKE / SMALL_PCT),
         steps,
         survivable,
         maxStake: last ? last.stake : stake,
